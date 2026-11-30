@@ -2,8 +2,15 @@ import SidebarNav from "@/components/SidebarNav";
 import SocialIcons from "@/components/SocialIcons";
 import Image from "next/image";
 import Link from "next/link";
-import { siteMeta } from "@/data/site";
+import { contactEmail, contactLinks, siteMeta } from "@/data/site";
 import { FileText, MapPin } from "lucide-react";
+
+const contactLabel = (name: string) =>
+  name === "Email"
+    ? contactEmail
+    : name === "LinkedIn"
+      ? "linkedin.com/in/mntzr"
+      : "github.com/muntazirx";
 
 export default function Sidebar() {
   return (
@@ -42,7 +49,20 @@ export default function Sidebar() {
               </Link>
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="mt-6 flex flex-col gap-1.5 mono text-xs text-muted">
+            {contactLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                target={link.name === "Email" ? undefined : "_blank"}
+                rel={link.name === "Email" ? undefined : "noopener noreferrer"}
+                className="unstyled w-max text-muted hover:text-accent transition-colors"
+              >
+                {contactLabel(link.name)}
+              </a>
+            ))}
+          </div>
+          <div className="mt-6 flex items-center gap-4">
             <div className="h-10 w-10 rounded-full overflow-hidden border border-foreground/15">
               <Image
                 src="/profile.png"

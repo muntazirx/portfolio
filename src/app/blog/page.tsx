@@ -6,14 +6,14 @@ import { ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Blog | Muntazir Mehdi",
-  description: "Writing and notes by Muntazir Mehdi on offensive security, red teaming, certifications, and malware research.",
-  keywords: ["cybersecurity blog", "offensive security", "red team", "CPTS", "CRTP", "penetration testing", "malware research", "security certifications"],
+  description: "Writing and notes by Muntazir Mehdi on cybersecurity, penetration testing, certifications, and web application security.",
+  keywords: ["cybersecurity blog", "cybersecurity", "VAPT", "penetration testing", "CPTS", "CRTO", "web application security", "security certifications"],
   alternates: {
     canonical: "https://muntazirmehdi.com/blog",
   },
   openGraph: {
     title: "Blog | Muntazir Mehdi",
-    description: "Writing and notes by Muntazir Mehdi on offensive security, red teaming, certifications, and malware research.",
+    description: "Writing and notes by Muntazir Mehdi on cybersecurity, penetration testing, certifications, and web application security.",
     type: "website",
     url: "https://muntazirmehdi.com/blog",
   },

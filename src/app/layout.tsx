@@ -17,32 +17,33 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Muntazir Mehdi — Offensive Security",
+  title: "Muntazir Mehdi — Cybersecurity Analyst",
   description:
-    "Junior offensive security professional based in Saudi Arabia. CPTS-certified, CRTP in progress, with hands-on Active Directory practice from HTB Pro Labs Dante and Zephyr.",
+    "Cybersecurity analyst based in Saudi Arabia. CPTS- and CRTO-certified, with hands-on Active Directory practice from HTB Pro Labs Dante and Zephyr, and web application security via HTB CWES.",
   keywords: [
     "cybersecurity",
-    "offensive security",
+    "cybersecurity analyst",
+    "VAPT",
     "penetration testing",
     "red team",
     "CPTS",
-    "CRTP",
+    "CRTO",
     "BTL1",
     "eJPT",
     "Active Directory",
     "Hack The Box",
+    "OWASP Top 10",
     "Saudi Arabia cybersecurity",
     "SOC",
     "threat detection",
-    "security engineering",
   ],
   metadataBase: new URL("https://muntazirmehdi.com"),
   alternates: { canonical: "./" },
   icons: { icon: "/profile.png" },
   openGraph: {
-    title: "Muntazir Mehdi — Offensive Security",
+    title: "Muntazir Mehdi — Cybersecurity Analyst",
     description:
-      "Junior offensive security professional based in Saudi Arabia. CPTS-certified, working through CRTP, hands-on with Active Directory in HTB Pro Labs Dante and Zephyr.",
+      "Cybersecurity analyst based in Saudi Arabia. CPTS- and CRTO-certified, hands-on with Active Directory in HTB Pro Labs Dante and Zephyr, and web application security via HTB CWES.",
     type: "website",
     url: "https://muntazirmehdi.com",
     siteName: "Muntazir Mehdi",
@@ -50,9 +51,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Muntazir Mehdi — Offensive Security",
+    title: "Muntazir Mehdi — Cybersecurity Analyst",
     description:
-      "Junior offensive security professional based in Saudi Arabia. CPTS-certified, CRTP in progress, and active on HTB Pro Labs.",
+      "Cybersecurity analyst based in Saudi Arabia. CPTS- and CRTO-certified, active in Active Directory and web application security.",
     images: ["/profile.png"],
   },
   robots: { index: true, follow: true },
@@ -67,9 +68,10 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Muntazir Mehdi",
-    jobTitle: "Offensive Security",
+    jobTitle: "Cybersecurity Analyst",
     description:
-      "Junior offensive security professional based in Saudi Arabia. CPTS-certified, working through CRTP, with practical HTB Pro Labs experience.",
+      "Cybersecurity analyst based in Saudi Arabia. CPTS- and CRTO-certified, with practical HTB Pro Labs and web application security experience.",
+    email: "info@muntazirmehdi.com",
     address: {
       "@type": "PostalAddress",
       addressRegion: "Eastern Province",

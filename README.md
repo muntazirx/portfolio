@@ -1,6 +1,6 @@
 # muntazirmehdi.com
 
-Personal portfolio. Muntazir Mehdi, offensive security.
+Personal portfolio. Muntazir Mehdi, cybersecurity.
 
 Built with Next.js 15, TypeScript, and Tailwind v4. Dark, minimal, terminal-adjacent.
 
@@ -10,7 +10,7 @@ Built with Next.js 15, TypeScript, and Tailwind v4. Dark, minimal, terminal-adja
 ├── content/blog/                 MDX blog posts
 ├── public/
 │   ├── _headers                  Security headers (Cloudflare Pages / Netlify)
-│   ├── Muntazir-Mehdi-CV.pdf     Downloadable CV (linked from /cv page)
+│   ├── Muntazir_Mehdi_CV.pdf     Downloadable CV (linked from /cv page)
 │   └── logos/                    Certification logos
 ├── src/
 │   ├── app/

@@ -17,7 +17,7 @@ export type ExperienceItem = {
 export type LabItem = {
   name: string;
   platform: string;
-  status: "Completed" | "In progress";
+  status: "Completed" | "In progress" | "Active";
   note?: string;
   href?: string;
 };
@@ -25,7 +25,7 @@ export type LabItem = {
 export type RoadmapItem = {
   label: string;
   detail: string;
-  status: "In progress" | "Next" | "Planned";
+  status: "In progress" | "Next" | "Planned" | "Active";
 };
 
 export type ExperienceBullet = string;
@@ -36,8 +36,8 @@ export type CertificationItem = {
   issuer: string;
   date?: string;
   status?: string;
-  href: string;
-  logoSrc: string;
+  href?: string;
+  logoSrc?: string;
   logoAlt?: string;
 };
 
@@ -56,8 +56,8 @@ export type EducationItem = {
 
 export const siteMeta = {
   name: "Muntazir Mehdi",
-  role: "Offensive Security",
-  location: "Eastern Province, Saudi Arabia",
+  role: "Cybersecurity Analyst · VAPT & Active Directory",
+  location: "Eastern Province, Saudi Arabia · Open to roles",
   tagline: "Trying, failing, learning, repeating.",
 };
 
@@ -68,43 +68,44 @@ export const socialLinks: SocialLink[] = [
   { name: "Email", href: "mailto:info@muntazirmehdi.com" },
 ];
 
+export const contactLinks: SocialLink[] = [
+  { name: "Email", href: "mailto:info@muntazirmehdi.com" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/mntzr" },
+  { name: "GitHub", href: "https://github.com/muntazirx" },
+];
+
 export const aboutParagraphs: string[] = [
-  "I work as an IT analyst in Saudi Arabia. Outside work, most of my time goes into HTB, AD labs, and studying whatever I am currently weak at.",
-  "I completed CPTS in April 2026 after finishing Dante and Zephyr on HTB. Those labs changed how I approach learning. Right now I am focused on CRTP and building a stronger AD foundation.",
-  "From there I am moving into Windows internals and C/C++, then MalDev Academy, ODPC, and finally OSCP. This site is my personal notebook. I use it to track what I can actually do, not just what I have read.",
+  "Cybersecurity analyst based in Saudi Arabia with hands-on experience in corporate Windows IT security administration and internal web and network penetration testing.",
+  "I passed CPTS in April 2026 after completing the Dante and Zephyr Pro Labs on HTB, followed by CRTO in July 2026. Lately I have been focused on web application exploitation (HTB CWES) alongside Windows internals and binary reverse engineering.",
+  "This site is my working notebook—a record of the labs, vulnerabilities, and systems I have actually built and broken, not just things I have read about. Currently open to Cybersecurity Analyst, VAPT, SOC, and IT Security roles across Saudi Arabia (on-site, hybrid, or remote).",
 ];
 
 export const focusAreas: string[] = [
-  "Active Directory attack paths and privilege escalation",
-  "Windows internals and endpoint behavior",
-  "Offensive tooling with PowerShell, Python, and C/C++",
-  "Malware development and AV/EDR evasion roadmap",
+  "Web application security and OWASP Top 10 testing (HTB CWES)",
+  "Active Directory security, attack paths, and privilege escalation",
+  "Windows internals, endpoint behavior, and binary reverse engineering (IDA Pro)",
+  "Self-hosted security labs and virtualization (Proxmox VE, Docker)",
 ];
 
 export const roadmap: RoadmapItem[] = [
   {
-    label: "CRTP",
-    detail: "Active Directory attack tradecraft, Altered Security",
+    label: "HTB CWES",
+    detail: "Web exploitation path, solving every assessment unassisted",
     status: "In progress",
   },
   {
-    label: "Windows Internals + C/C++",
-    detail: "Pluralsight and self-study",
-    status: "Next",
+    label: "Windows Security Researcher (TrainSec)",
+    detail: "Windows internals, C, and reverse engineering",
+    status: "In progress",
   },
   {
-    label: "MalDev Academy",
-    detail: "Malware dev from the ground up",
-    status: "Planned",
+    label: "Web & API Bug Bounty",
+    detail: "Practical vulnerability hunting on live targets",
+    status: "Active",
   },
   {
-    label: "ODPC",
-    detail: "Offensive Development Practitioner, White Knight Labs",
-    status: "Planned",
-  },
-  {
-    label: "OSCP",
-    detail: "OffSec, the one everyone asks about",
+    label: "OSCP+",
+    detail: "OffSec",
     status: "Planned",
   },
 ];
@@ -124,18 +125,24 @@ export const labs: LabItem[] = [
     note: "Pure AD. This is where Kerberoasting, ACL abuse, and cross-forest trusts stopped being theory and started making practical sense.",
     href: "https://www.hackthebox.com/achievement/prolabs/1843606/17",
   },
+  {
+    name: "Self-Hosted Proxmox Homelab",
+    platform: "Personal Infrastructure",
+    status: "Active",
+    note: "Built and maintain a Proxmox VE server running Docker containers, LXC guests, Apache Guacamole, Tailscale VPN, Cloudflare Tunnels, and isolated Windows/Linux targets for hands-on testing.",
+  },
 ];
 
 export const experiences: ExperienceItem[] = [
   {
     company: "GVS Industrial Company · Dammam, Saudi Arabia",
-    role: "IT Analyst",
+    role: "IT Security Administrator",
     start: "Jun 2025",
-    end: "Present",
+    end: "Jun 2026",
     summary:
-      "I run IT for a 25-person office. That includes Active Directory, patching, endpoints, AV coverage, and first response for whatever breaks. The team is small enough that I own most of it end to end, which is how I have been learning the defensive side properly.",
+      "Ran IT and endpoint security for a 27-user office. Handled Windows endpoints, Active Directory, OS patching, antivirus monitoring, baseline system hardening, and staff onboarding/offboarding. The team was small enough that I owned most of it end to end, which is how I learned the defensive and operational side properly.",
     bullets: [
-      "Manage Active Directory, patching, endpoint security, and AV/EDR coverage for a 25-user office.",
+      "Manage Active Directory, patching, endpoint security, and AV/EDR coverage for a 27-user office.",
       "Own the full access lifecycle: provisioning, deprovisioning, group policy hygiene, and password resets.",
       "Handle first-response IT incidents and resolve hardware, software, and network issues without escalation.",
     ],
@@ -153,7 +160,7 @@ export const experiences: ExperienceItem[] = [
     start: "Jan 2024",
     end: "Apr 2024",
     summary:
-      "I ran vuln assessments and pentests against the university lab infrastructure. I found exploitable misconfigurations, wrote risk-rated reports with fix steps, and handed them back to IT. It was my first time doing this kind of work for a real environment.",
+      "Ran vulnerability assessments and internal pentests against the university lab infrastructure and web apps. Found exploitable misconfigurations—including an exposed password stored in an XML file present across all lab Windows machines—wrote risk-rated reports with fix steps, and handed them back to IT.",
     bullets: [
       "Performed vulnerability assessments and penetration tests against university lab infrastructure.",
       "Identified exploitable misconfigurations and weak services, then produced risk-rated reports with remediation steps.",
@@ -168,7 +175,7 @@ export const experiences: ExperienceItem[] = [
   },
   {
     company: "Asia Pacific University · Kuala Lumpur, Malaysia",
-    role: "Cyber Security Internship",
+    role: "Cyber Security Intern",
     start: "Sep 2023",
     end: "Jan 2024",
     summary:
@@ -183,9 +190,15 @@ export const experiences: ExperienceItem[] = [
 ];
 
 export const cvSummary =
-  "IT analyst by day, offensive security after hours. CPTS-certified, with Dante and Zephyr completed on HTB Pro Labs. Currently working through CRTP, followed by Windows internals and C/C++, then MalDev Academy, ODPC, and OSCP. Open to offensive security, red team, and detection engineering roles in Saudi Arabia where the work is technical and hands-on.";
+  "Cybersecurity analyst based in Saudi Arabia with hands-on experience in corporate Windows IT security administration and internal web and network penetration testing. CPTS- and CRTO-certified, with Dante and Zephyr completed on HTB Pro Labs. Focused on web application security, Active Directory attack paths, and Windows internals. Open to Cybersecurity Analyst, VAPT, SOC, and IT Security roles across Saudi Arabia (on-site, hybrid, or remote).";
 
 export const certifications: CertificationItem[] = [
+  {
+    title: "Certified Red Team Operator",
+    shortName: "CRTO",
+    issuer: "Zero Point Security",
+    date: "Jul 2026",
+  },
   {
     title: "Certified Penetration Testing Specialist",
     shortName: "CPTS",
@@ -196,18 +209,10 @@ export const certifications: CertificationItem[] = [
     logoAlt: "CPTS",
   },
   {
-    title: "Certified Red Team Professional",
-    shortName: "CRTP",
-    issuer: "Altered Security",
-    status: "in progress",
-    href: "https://www.alteredsecurity.com/adlab",
-    logoSrc: "/logos/crtp.png",
-    logoAlt: "CRTP",
-  },
-  {
     title: "Blue Team Level 1",
     shortName: "BTL1",
     issuer: "Security Blue Team",
+    date: "Sep 2025",
     status: "95%, second attempt",
     href: "https://www.credly.com/badges/fbfa4599-ebcd-467a-aa16-fac609d322a4",
     logoSrc: "/logos/btl1.png",
@@ -217,6 +222,7 @@ export const certifications: CertificationItem[] = [
     title: "Junior Penetration Tester",
     shortName: "eJPT",
     issuer: "INE / eLearnSecurity",
+    date: "May 2024",
     href: "https://certs.ine.com/1be389d0-2d14-44bd-bbb5-feac61489abc",
     logoSrc: "/logos/ejpt.png",
     logoAlt: "eJPT",
@@ -287,7 +293,7 @@ export const education: EducationItem = {
 
 export const contactEmail = "info@muntazirmehdi.com";
 
-export const resumeUrl = "/Muntazir-Mehdi-CV.pdf";
+export const resumeUrl = "/Muntazir_Mehdi_CV.pdf";
 
 // Analytics. Privacy-friendly, no cookies, no consent banner needed.
 // Sign up at https://www.goatcounter.com (free for personal sites), then

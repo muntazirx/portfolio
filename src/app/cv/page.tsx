@@ -18,12 +18,12 @@ import {
 export const metadata: Metadata = {
   title: "CV — Muntazir Mehdi",
   description:
-    "Curriculum Vitae for Muntazir Mehdi. Junior offensive security professional. CPTS, BTL1, eJPT, CRTP in progress. Eastern Province, Saudi Arabia.",
+    "Curriculum Vitae for Muntazir Mehdi. Cybersecurity analyst. CPTS, CRTO, BTL1, eJPT. Eastern Province, Saudi Arabia.",
   alternates: { canonical: "/cv" },
   openGraph: {
     title: "CV — Muntazir Mehdi",
     description:
-      "Curriculum Vitae for Muntazir Mehdi. CPTS-certified, working through CRTP, hands-on with HTB Pro Labs.",
+      "Curriculum Vitae for Muntazir Mehdi. CPTS- and CRTO-certified cybersecurity analyst, hands-on with HTB Pro Labs and web app security.",
     type: "profile",
     url: "https://muntazirmehdi.com/cv",
   },
@@ -54,7 +54,7 @@ export default function CvPage() {
           href={resumeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          download="Muntazir-Mehdi-CV.pdf"
+          download="Muntazir_Mehdi_CV.pdf"
           className="unstyled inline-flex items-center gap-2 mono text-xs uppercase tracking-widest text-foreground border border-accent/60 px-4 py-2 rounded-md hover:bg-accent/10 hover:text-accent hover:border-accent transition-all"
         >
           <Download className="h-3.5 w-3.5" />
@@ -209,7 +209,7 @@ export default function CvPage() {
                 <span className="text-muted">, {c.issuer}</span>
               </span>
               <span className="mono text-[0.7rem] text-muted whitespace-nowrap">
-                {c.date ?? c.status ?? ""}
+                {[c.date, c.status].filter(Boolean).join(" · ")}
               </span>
             </li>
           ))}
@@ -254,7 +254,7 @@ export default function CvPage() {
                 className={`mono text-[0.65rem] uppercase tracking-wider whitespace-nowrap ${
                   step.status === "In progress"
                     ? "text-accent"
-                    : step.status === "Next"
+                    : step.status === "Next" || step.status === "Active"
                       ? "text-[color:var(--accent-warm)]"
                       : "text-muted"
                 }`}

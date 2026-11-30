@@ -19,9 +19,10 @@ export default async function Home() {
 
   const highlightPhrases = [
     "CPTS",
-    "CRTP",
+    "CRTO",
     "BTL1",
     "eJPT",
+    "HTB",
     "Hack The Box",
     "Active Directory",
     "Windows internals",
@@ -51,7 +52,7 @@ export default async function Home() {
 
   return (
     <div id="home" className="pt-10 lg:pt-20">
-      <h1 className="sr-only">Muntazir Mehdi — Offensive Security</h1>
+      <h1 className="sr-only">Muntazir Mehdi — Cybersecurity Analyst</h1>
 
       <Section id="about" number="01" title="about">
         <div className="space-y-4">
@@ -93,7 +94,7 @@ export default async function Home() {
                   className={`mono text-[0.65rem] uppercase tracking-wider whitespace-nowrap ${
                     step.status === "In progress"
                       ? "text-accent"
-                      : step.status === "Next"
+                      : step.status === "Next" || step.status === "Active"
                         ? "text-[color:var(--accent-warm)]"
                         : "text-muted"
                   }`}
@@ -113,11 +114,9 @@ export default async function Home() {
       <Section id="certifications" number="03" title="certifications">
         <div className="space-y-8">
           {certifications.map((c) => {
-            const issuerLine = c.date
-              ? `${c.issuer} · ${c.date}`
-              : c.status
-                ? `${c.issuer} · ${c.status}`
-                : c.issuer;
+            const issuerLine = [c.issuer, c.date, c.status]
+              .filter(Boolean)
+              .join(" · ");
             return (
               <CertificationCard
                 key={c.shortName}
