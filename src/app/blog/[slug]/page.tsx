@@ -123,11 +123,11 @@ export default async function BlogPost({ params }: Params) {
       <aside className="hidden lg:block">
         <div className="sticky top-24 space-y-8">
           <Link 
-            href="/" 
+            href="/blog" 
             className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors group"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Back to Home
+            Back to Writing
           </Link>
 
           <section className="rounded-lg border border-foreground/10 bg-[color:color-mix(in_oklab,var(--heading)_2%,transparent)] p-4">
@@ -168,11 +168,11 @@ export default async function BlogPost({ params }: Params) {
       </aside>
     <article className="max-w-none">
       <Link
-        href="/"
+        href="/blog"
         className="lg:hidden inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors group mb-5"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Back to Home
+        Back to Writing
       </Link>
       <header>
         <div className="mb-2 flex flex-wrap items-center gap-2 mono text-[0.68rem] uppercase tracking-widest text-muted">
