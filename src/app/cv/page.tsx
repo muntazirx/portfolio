@@ -50,7 +50,7 @@ export default function CvPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           back
         </Link>
-        <Link
+        <a
           href={resumeUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -59,7 +59,7 @@ export default function CvPage() {
         >
           <Download className="h-3.5 w-3.5" />
           download.pdf
-        </Link>
+        </a>
       </div>
 
       {/* Header */}
