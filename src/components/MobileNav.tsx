@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,6 +19,7 @@ const sections = [
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
   const [active, setActive] = useState<string>("");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const isBlog = pathname?.startsWith("/blog") ?? false;
   const isCv = pathname?.startsWith("/cv") ?? false;
@@ -89,6 +90,20 @@ export default function MobileNav() {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+
   const handleNavClick = (sectionId: string) => {
     setIsOpen(false);
     if (sectionId === "blog") return;
@@ -123,6 +138,7 @@ export default function MobileNav() {
             </div>
           </div>
           <button
+            ref={menuButtonRef}
             onClick={() => setIsOpen(!isOpen)}
             className="p-2 rounded hover:bg-foreground/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             aria-label={isOpen ? "Close menu" : "Open menu"}
