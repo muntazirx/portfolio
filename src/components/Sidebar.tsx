@@ -7,43 +7,48 @@ import { FileText, MapPin } from "lucide-react";
 
 export default function Sidebar() {
   return (
-    <aside className="hidden lg:block lg:fixed lg:top-0 lg:left-0 lg:bottom-0 lg:w-[38%] xl:w-[43%] 2xl:w-[46%]">
-      <div className="h-full pr-12 flex items-stretch justify-end">
-        <div className="max-w-md w-full flex flex-col justify-between pb-12">
-          <div className="mt-24">
+    <aside className="hidden lg:block lg:sticky lg:top-0 lg:h-screen overflow-y-auto">
+      <div className="min-h-full flex flex-col justify-between py-14 xl:py-20 gap-8">
+        <div>
             <div className="mono text-xs text-accent mb-3">
               <span className="text-muted">$</span> whoami
             </div>
+
             <h1
-              className="text-[2.25rem] xl:text-[2.6rem] font-semibold tracking-tight text-heading"
+              className="text-[2.25rem] xl:text-[2.6rem] font-semibold tracking-tight text-heading leading-tight"
               style={{ letterSpacing: "-0.025em" }}
             >
               {siteMeta.name}
             </h1>
-            <p className="mt-2 mono text-sm text-accent">{siteMeta.role}</p>
-            <p className="mt-1 mono text-xs text-muted flex items-center gap-1.5">
-              <MapPin className="h-3 w-3" />
+
+            <p className="mt-2.5 mono text-[0.82rem] leading-relaxed text-accent">
+              {siteMeta.role}
+            </p>
+
+            <p className="mt-1.5 mono text-xs text-muted flex items-center gap-1.5">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
               {siteMeta.location}
             </p>
 
-            <p className="mt-6 text-foreground/80 leading-relaxed">
+            <p className="mt-5 text-sm text-foreground/80 leading-relaxed">
               {siteMeta.tagline}
             </p>
 
             <SidebarNav />
 
-            <div className="mt-6">
+            <div className="mt-7">
               <Link
                 href="/cv"
-                className="inline-flex items-center gap-2 text-sm text-foreground border border-accent/60 bg-transparent px-4 py-2 rounded-md hover:bg-accent/10 hover:text-accent hover:border-accent transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 group mono tracking-wide"
+                className="unstyled inline-flex items-center gap-2 text-xs text-foreground border border-[var(--border-strong)] bg-transparent px-4 py-2 rounded-md hover:border-accent/60 hover:text-accent hover:bg-accent/5 transition-colors mono tracking-wide"
               >
-                <FileText className="h-4 w-4 transition-transform group-hover:translate-y-[-1px]" />
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 view cv
               </Link>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="h-10 w-10 rounded-full overflow-hidden border border-foreground/15">
+
+          <div className="flex items-center gap-4 pt-5 border-t border-[var(--border)]">
+            <div className="h-10 w-10 rounded-full overflow-hidden border border-foreground/15 shrink-0">
               <Image
                 src="/profile.png"
                 alt="Profile photo"
@@ -54,7 +59,6 @@ export default function Sidebar() {
             </div>
             <SocialIcons />
           </div>
-        </div>
       </div>
     </aside>
   );

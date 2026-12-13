@@ -18,7 +18,7 @@ export default function Section({
   return (
     <section
       id={id}
-      className="max-w-3xl mx-auto px-6 sm:px-8 py-12 scroll-mt-24"
+      className="max-w-3xl mx-auto px-5 sm:px-8 lg:px-0 py-10 sm:py-12 scroll-mt-20"
     >
       {!hideTitle && (
         <h2 className="section-heading">
