@@ -214,7 +214,7 @@ export default async function BlogPost({ params }: Params) {
       </div>
 
       <hr className="my-10 border-foreground/10" />
-      <nav className="flex items-start justify-between gap-6 text-sm">
+      <nav className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
         <PrevNext slug={slug} />
       </nav>
     </article>
@@ -234,25 +234,25 @@ async function PrevNext({ slug }: { slug: string }) {
         {prev && (
           <Link
             href={`/blog/${prev.slug}`}
-            className="unstyled inline-block text-muted hover:text-accent transition-colors"
+            className="unstyled block text-muted hover:text-accent transition-colors"
           >
             <span className="mono text-[0.65rem] uppercase tracking-widest text-foreground/45">
               Previous
             </span>
-            <span className="mt-1 block truncate">← {prev.title}</span>
+            <span className="mt-1 block leading-snug">← {prev.title}</span>
           </Link>
         )}
       </div>
-      <div className="min-w-0 text-right">
+      <div className="min-w-0 sm:text-right">
         {next && (
           <Link
             href={`/blog/${next.slug}`}
-            className="unstyled inline-block text-muted hover:text-accent transition-colors"
+            className="unstyled block text-muted hover:text-accent transition-colors"
           >
             <span className="mono text-[0.65rem] uppercase tracking-widest text-foreground/45">
               Next
             </span>
-            <span className="mt-1 block truncate">{next.title} →</span>
+            <span className="mt-1 block leading-snug">{next.title} →</span>
           </Link>
         )}
       </div>
