@@ -15,7 +15,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
     <>
       <MobileNav />
       {standalone ? (
-        <main id="main" className="min-w-0">
+        <main id="main" className="min-w-0 pt-16 lg:pt-0">
           {children}
         </main>
       ) : (
