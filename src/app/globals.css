@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   /* Core palette — dark, muted, terminal-adjacent without theatrics */
   --background: #0b1018;
   --surface: #11172119;
