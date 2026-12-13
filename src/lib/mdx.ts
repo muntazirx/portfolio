@@ -3,8 +3,62 @@ import path from "path";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 import Image from "next/image";
+import CodeBlock from "@/components/CodeBlock";
 
 const contentDir = path.join(process.cwd(), "content/blog");
+
+type HastNode = {
+  type?: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+};
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function extractText(node: HastNode): string {
+  if (node.type === "text" && typeof node.value === "string") {
+    return node.value;
+  }
+  if (!Array.isArray(node.children)) return "";
+  return node.children.map(extractText).join("");
+}
+
+function rehypeHeadingIds() {
+  return (tree: HastNode) => {
+    const counts = new Map<string, number>();
+
+    const visit = (node: HastNode) => {
+      if (
+        node.type === "element" &&
+        (node.tagName === "h2" || node.tagName === "h3")
+      ) {
+        if (!node.properties?.id) {
+          const base = slugifyHeading(extractText(node));
+          if (base) {
+            const seen = counts.get(base) ?? 0;
+            counts.set(base, seen + 1);
+            const id = seen === 0 ? base : `${base}-${seen}`;
+            node.properties = { ...(node.properties ?? {}), id };
+          }
+        }
+      }
+      if (Array.isArray(node.children)) {
+        node.children.forEach(visit);
+      }
+    };
+
+    visit(tree);
+  };
+}
 
 export type BlogPost = {
   slug: string;
@@ -20,7 +74,7 @@ export type BlogPost = {
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   const filePath = path.join(contentDir, `${slug}.mdx`);
-  
+
   if (!fs.existsSync(filePath)) {
     return null;
   }
@@ -37,11 +91,12 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     keywords?: string[];
   }>({
     source,
-    components: { Image },
+    components: { Image, pre: CodeBlock },
     options: {
       parseFrontmatter: true,
       mdxOptions: {
         rehypePlugins: [
+          rehypeHeadingIds,
           [
             rehypePrettyCode,
             {
@@ -71,7 +126,7 @@ export async function getAllPosts(): Promise<Omit<BlogPost, "content">[]> {
   if (!fs.existsSync(contentDir)) {
     return [];
   }
-  
+
   const files = fs.readdirSync(contentDir);
   const posts = await Promise.all(
     files
@@ -79,18 +134,16 @@ export async function getAllPosts(): Promise<Omit<BlogPost, "content">[]> {
       .map(async (file) => {
         const slug = file.replace(/\.mdx$/, "");
         const source = fs.readFileSync(path.join(contentDir, file), "utf8");
-        
-        // We only need frontmatter here, so we can use a lighter parse if performance matters,
-        // but compileMDX is fine for build time.
+
         const { frontmatter } = await compileMDX<{
-            title: string;
-            year: string;
-            date?: string;
-            readingTime?: string;
-            imageSrc?: string;
-            description?: string;
-            keywords?: string[];
-          }>({
+          title: string;
+          year: string;
+          date?: string;
+          readingTime?: string;
+          imageSrc?: string;
+          description?: string;
+          keywords?: string[];
+        }>({
           source,
           options: { parseFrontmatter: true },
         });
