@@ -7,9 +7,8 @@ import { usePathname } from "next/navigation";
 
 function AppShellContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isBlog = pathname?.startsWith("/blog") ?? false;
-  const isCv = pathname?.startsWith("/cv") ?? false;
-  const standalone = isBlog || isCv;
+  const isHome = pathname === "/" || pathname === "";
+  const standalone = !isHome;
 
   return (
     <>
