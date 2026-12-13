@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft, Download, MapPin, Mail, ExternalLink } from "lucide-react";
+import { Download } from "lucide-react";
 import {
   certifications,
   contactEmail,
@@ -16,20 +15,22 @@ import {
 } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "CV — Muntazir Mehdi",
-  description:
-    "Curriculum Vitae for Muntazir Mehdi. Junior offensive security professional. CPTS, BTL1, eJPT, CRTP in progress. Eastern Province, Saudi Arabia.",
+  title: `CV · ${siteMeta.name}`,
+  description: siteMeta.bio,
   alternates: { canonical: "/cv" },
   openGraph: {
-    title: "CV — Muntazir Mehdi",
-    description:
-      "Curriculum Vitae for Muntazir Mehdi. CPTS-certified, working through CRTP, hands-on with HTB Pro Labs.",
+    title: `CV · ${siteMeta.name}`,
+    description: siteMeta.bio,
     type: "profile",
     url: "https://muntazirmehdi.com/cv",
   },
+  twitter: {
+    card: "summary",
+    title: `CV · ${siteMeta.name}`,
+    description: siteMeta.bio,
+    images: ["/profile.png"],
+  },
 };
-
-const formatRange = (start: string, end: string) => `${start} – ${end}`;
 
 const stripProtocol = (url: string) =>
   url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
@@ -40,97 +41,71 @@ export default function CvPage() {
   const htb = socialLinks.find((s) => s.name === "HackTheBox");
 
   return (
-    <div className="cv-page max-w-3xl mx-auto px-6 sm:px-8 py-12 lg:py-20">
-      {/* Top action bar — hidden when printing */}
-      <div className="cv-actions flex items-center justify-between mb-10 print:hidden">
-        <Link
-          href="/"
-          className="unstyled inline-flex items-center gap-2 mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          back
-        </Link>
-        <a
-          href={resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          download="Muntazir-Mehdi-CV.pdf"
-          className="unstyled inline-flex items-center gap-2 mono text-xs uppercase tracking-widest text-foreground border border-accent/60 px-4 py-2 rounded-md hover:bg-accent/10 hover:text-accent hover:border-accent transition-all"
-        >
-          <Download className="h-3.5 w-3.5" />
-          download.pdf
-        </a>
-      </div>
-
+    <div className="cv-page max-w-[700px] mx-auto px-5 sm:px-6 pt-12 sm:pt-16 pb-20">
       {/* Header */}
-      <header className="mb-12">
-        <div className="mono text-xs text-accent mb-3">
-          <span className="text-muted">$</span> cat cv.md
-        </div>
-        <h1 className="text-[2.25rem] sm:text-[2.6rem] font-semibold tracking-tight text-heading leading-none">
-          {siteMeta.name}
-        </h1>
-        <div className="mt-3 mono text-sm text-accent">{siteMeta.role}</div>
-        <div className="mt-1 mono text-xs text-muted flex items-center gap-1.5">
-          <MapPin className="h-3 w-3" />
-          {siteMeta.location}
+      <header className="pb-10 mb-10 border-b border-[var(--border)]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-[1.9rem] font-medium tracking-[-0.025em] text-heading leading-tight">
+              {siteMeta.name}
+            </h1>
+            <p className="mt-1.5 text-sm text-muted">
+              {siteMeta.location}
+            </p>
+          </div>
+
+          <a
+            href={resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            download="Muntazir_Mehdi_CV.pdf"
+            className="print:hidden unstyled inline-flex items-center gap-2 mono text-xs text-heading bg-[var(--surface)] border border-[var(--border-strong)] px-3.5 py-2 rounded-md hover:border-foreground/30 transition-colors"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Download PDF</span>
+          </a>
         </div>
 
-        <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-y-1.5 gap-x-6 mono text-xs text-muted">
-          <li className="flex items-center gap-2">
-            <Mail className="h-3 w-3 text-accent/80" />
+        <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 mono text-xs text-muted">
+          <li>
             <a
               href={`mailto:${contactEmail}`}
-              className="unstyled hover:text-accent transition-colors"
+              className="unstyled hover:text-heading transition-colors"
             >
               {contactEmail}
             </a>
           </li>
-          <li className="flex items-center gap-2">
-            <ExternalLink className="h-3 w-3 text-accent/80" />
-            <a
-              href="https://muntazirmehdi.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="unstyled hover:text-accent transition-colors"
-            >
-              muntazirmehdi.com
-            </a>
-          </li>
           {github && (
-            <li className="flex items-center gap-2">
-              <ExternalLink className="h-3 w-3 text-accent/80" />
+            <li>
               <a
                 href={github.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="unstyled hover:text-accent transition-colors"
+                className="unstyled hover:text-heading transition-colors"
               >
                 {stripProtocol(github.href)}
               </a>
             </li>
           )}
           {linkedin && (
-            <li className="flex items-center gap-2">
-              <ExternalLink className="h-3 w-3 text-accent/80" />
+            <li>
               <a
                 href={linkedin.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="unstyled hover:text-accent transition-colors"
+                className="unstyled hover:text-heading transition-colors"
               >
                 {stripProtocol(linkedin.href)}
               </a>
             </li>
           )}
           {htb && (
-            <li className="flex items-center gap-2">
-              <ExternalLink className="h-3 w-3 text-accent/80" />
+            <li>
               <a
                 href={htb.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="unstyled hover:text-accent transition-colors"
+                className="unstyled hover:text-heading transition-colors"
               >
                 hackthebox / muntazir
               </a>
@@ -140,26 +115,27 @@ export default function CvPage() {
       </header>
 
       {/* Summary */}
-      <CvSection title="summary">
-        <p className="text-foreground/90 leading-relaxed">{cvSummary}</p>
+      <CvSection title="Overview">
+        <p className="text-[0.92rem] text-foreground leading-relaxed">
+          {cvSummary}
+        </p>
       </CvSection>
 
       {/* Experience */}
-      <CvSection title="experience">
+      <CvSection title="Experience">
         <div className="space-y-8">
           {experiences.map((job) => (
             <article key={`${job.company}-${job.start}`}>
-              <header className="mb-3">
+              <header className="mb-2.5">
                 <div className="flex items-baseline justify-between gap-4 flex-wrap">
-                  <h3 className="text-heading font-medium tracking-tight">
+                  <h3 className="text-[0.95rem] font-medium text-heading">
                     {job.role}
-                    <span className="text-foreground/70 font-normal">
-                      {" "}at{" "}
+                    <span className="text-muted font-normal">
+                      {" "}· {job.company.split(" · ")[0]}
                     </span>
-                    {job.company.split(" · ")[0]}
                   </h3>
                   <div className="mono text-xs text-muted whitespace-nowrap">
-                    {formatRange(job.start, job.end)}
+                    {job.start} to {job.end}
                   </div>
                 </div>
                 {job.company.includes(" · ") && (
@@ -169,9 +145,9 @@ export default function CvPage() {
                 )}
               </header>
               {job.bullets && (
-                <ul className="space-y-1.5 text-sm text-foreground/85 leading-relaxed">
+                <ul className="space-y-1.5 text-[0.88rem] text-foreground leading-relaxed">
                   {job.bullets.map((b) => (
-                    <li key={b} className="cv-bullet pl-5 relative">
+                    <li key={b} className="cv-bullet pl-4 relative">
                       {b}
                     </li>
                   ))}
@@ -183,33 +159,33 @@ export default function CvPage() {
       </CvSection>
 
       {/* Certifications */}
-      <CvSection title="certifications">
-        <ul className="space-y-2 text-sm">
+      <CvSection title="Credentials">
+        <ul className="space-y-2.5 text-[0.89rem]">
           {certifications.map((c) => (
             <li
               key={c.shortName}
-              className="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline"
+              className="grid grid-cols-[3.5rem_1fr_auto] gap-x-3 items-baseline"
             >
-              <span className="mono text-xs text-accent w-12">
+              <span className="mono text-xs text-heading font-medium">
                 {c.shortName}
               </span>
-              <span className="text-foreground/90">
+              <span className="text-foreground">
                 {c.href ? (
                   <a
                     href={c.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="unstyled hover:text-accent transition-colors"
+                    className="unstyled text-heading hover:text-accent transition-colors"
                   >
                     {c.title}
                   </a>
                 ) : (
-                  c.title
+                  <span className="text-heading">{c.title}</span>
                 )}
-                <span className="text-muted">, {c.issuer}</span>
+                <span className="text-muted"> · {c.issuer}</span>
               </span>
-              <span className="mono text-[0.7rem] text-muted whitespace-nowrap">
-                {c.date ?? c.status ?? ""}
+              <span className="mono text-xs text-muted whitespace-nowrap">
+                {c.date ?? ""}
               </span>
             </li>
           ))}
@@ -217,16 +193,16 @@ export default function CvPage() {
       </CvSection>
 
       {/* Labs */}
-      <CvSection title="labs">
-        <ul className="space-y-3 text-sm">
+      <CvSection title="Labs & Experiments">
+        <ul className="space-y-4 text-[0.88rem]">
           {labs.map((lab) => (
             <li key={lab.name}>
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-heading font-medium">{lab.name}</span>
-                <span className="mono text-xs text-muted">/ {lab.platform}</span>
+                <span className="mono text-xs text-muted">{lab.platform}</span>
               </div>
               {lab.note && (
-                <p className="text-foreground/80 leading-relaxed mt-1">
+                <p className="text-foreground leading-relaxed mt-1">
                   {lab.note}
                 </p>
               )}
@@ -235,49 +211,36 @@ export default function CvPage() {
         </ul>
       </CvSection>
 
-      {/* What's next */}
-      <CvSection title="what's next">
-        <ol className="space-y-2 text-sm">
-          {roadmap.map((step, i) => (
+      {/* Currently */}
+      <CvSection title="Currently Learning">
+        <ul className="space-y-2 text-[0.88rem]">
+          {roadmap.map((step) => (
             <li
               key={step.label}
-              className="grid grid-cols-[1.5rem_1fr_auto] gap-x-3 items-baseline"
+              className="flex items-baseline justify-between gap-4"
             >
-              <span className="mono text-xs text-accent/80">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="text-foreground/90">
+              <span>
                 <span className="text-heading font-medium">{step.label}</span>
-                <span className="text-muted">, {step.detail}</span>
+                <span className="text-muted"> · {step.detail}</span>
               </span>
-              <span
-                className={`mono text-[0.65rem] uppercase tracking-wider whitespace-nowrap ${
-                  step.status === "In progress"
-                    ? "text-accent"
-                    : step.status === "Next"
-                      ? "text-[color:var(--accent-warm)]"
-                      : "text-muted"
-                }`}
-              >
+              <span className="mono text-xs text-muted whitespace-nowrap">
                 {step.status}
               </span>
             </li>
           ))}
-        </ol>
+        </ul>
       </CvSection>
 
       {/* Skills */}
-      <CvSection title="skills">
-        <dl className="space-y-3 text-sm">
+      <CvSection title="Technical Stack">
+        <dl className="space-y-3 text-[0.88rem]">
           {skillGroups.map((group) => (
             <div
               key={group.label}
               className="grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-1 sm:gap-4"
             >
-              <dt className="mono text-xs uppercase tracking-wider text-muted pt-0.5">
-                {group.label}
-              </dt>
-              <dd className="text-foreground/85 leading-relaxed">
+              <dt className="mono text-xs text-muted pt-0.5">{group.label}</dt>
+              <dd className="text-foreground leading-relaxed">
                 {group.items.join(", ")}
               </dd>
             </div>
@@ -286,15 +249,18 @@ export default function CvPage() {
       </CvSection>
 
       {/* Education */}
-      <CvSection title="education">
-        <div className="text-sm">
-          <div className="text-heading font-medium">{education.degree}</div>
-          <div className="mono text-xs text-muted mt-0.5">
+      <CvSection title="Education">
+        <div className="text-[0.89rem]">
+          <div className="flex items-baseline justify-between gap-4 flex-wrap">
+            <span className="text-heading font-medium">{education.degree}</span>
+            <span className="mono text-xs text-muted">{education.period}</span>
+          </div>
+          <div className="text-xs text-muted mt-1">
             {education.school}, {education.location}
           </div>
           {education.awardedBy && (
-            <div className="mono text-xs text-muted mt-0.5">
-              Awarded by {education.awardedBy}
+            <div className="text-xs text-muted mt-0.5">
+              Dual award with {education.awardedBy}
               {education.awardedByLocation
                 ? `, ${education.awardedByLocation}`
                 : ""}
@@ -302,7 +268,6 @@ export default function CvPage() {
           )}
         </div>
       </CvSection>
-
     </div>
   );
 }
@@ -315,11 +280,9 @@ function CvSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-10">
-      <h2 className="cv-heading mono text-xs uppercase tracking-[0.25em] text-muted mb-4 flex items-center gap-3">
-        <span className="text-accent/70">#</span>
-        <span>{title}</span>
-        <span className="flex-1 h-px bg-[var(--border)]" />
+    <section className="mb-11 last:mb-0">
+      <h2 className="section-label mb-4 pb-2 border-b border-[var(--border)]">
+        {title}
       </h2>
       {children}
     </section>

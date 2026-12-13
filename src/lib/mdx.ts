@@ -5,6 +5,7 @@ import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 import Image from "next/image";
 import CodeBlock from "@/components/CodeBlock";
+import MdxAnchor from "@/components/MdxAnchor";
 
 const contentDir = path.join(process.cwd(), "content/blog");
 
@@ -92,7 +93,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     keywords?: string[];
   }>({
     source,
-    components: { Image, pre: CodeBlock },
+    components: { Image, pre: CodeBlock, a: MdxAnchor },
     options: {
       parseFrontmatter: true,
       mdxOptions: {

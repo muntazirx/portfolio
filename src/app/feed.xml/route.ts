@@ -10,9 +10,9 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${siteMeta.name} - Blog</title>
+    <title>${siteMeta.name} · Writing</title>
     <link>${siteUrl}</link>
-    <description>${siteMeta.tagline}</description>
+    <description>${siteMeta.intro}</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml" />

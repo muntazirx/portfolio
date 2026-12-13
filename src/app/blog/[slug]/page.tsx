@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,7 +5,7 @@ import BlogToc from "@/components/BlogToc";
 import ViewCounter from "@/components/ViewCounter";
 import { siteMeta } from "@/data/site";
 import { getAllPosts, getPostBySlug } from "@/lib/mdx";
-import { ArrowLeft, Linkedin, Twitter } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -14,6 +13,18 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
   const posts = await getAllPosts();
   return posts.map((post) => ({ slug: post.slug }));
+}
+
+function formatFullDate(date?: string, year?: string): string {
+  if (!date) return year ?? "";
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return year ?? date;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -30,7 +41,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const url = `https://muntazirmehdi.com/blog/${slug}`;
   const keywords = post.keywords ? post.keywords.join(", ") : undefined;
   const publishedTime = post.date ?? `${post.year}-01-01`;
-  
+
   return {
     title,
     description,
@@ -47,18 +58,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       publishedTime,
       authors: [siteMeta.name],
       tags: post.keywords,
-      images: post.imageSrc ? [{ 
-        url: `https://muntazirmehdi.com${post.imageSrc}`, 
-        width: 1200, 
-        height: 630, 
-        alt: post.title 
-      }] : undefined,
+      images: post.imageSrc
+        ? [
+            {
+              url: `https://muntazirmehdi.com${post.imageSrc}`,
+              width: 1200,
+              height: 630,
+              alt: post.title,
+            },
+          ]
+        : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description,
-      images: post.imageSrc ? [`https://muntazirmehdi.com${post.imageSrc}`] : undefined,
+      images: post.imageSrc
+        ? [`https://muntazirmehdi.com${post.imageSrc}`]
+        : undefined,
     },
   };
 }
@@ -71,6 +88,8 @@ export default async function BlogPost({ params }: Params) {
     notFound();
   }
 
+  const formattedDate = formatFullDate(post.date, post.year);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -81,7 +100,9 @@ export default async function BlogPost({ params }: Params) {
       name: siteMeta.name,
     },
     description: post.description,
-    image: post.imageSrc ? `https://muntazirmehdi.com${post.imageSrc}` : undefined,
+    image: post.imageSrc
+      ? `https://muntazirmehdi.com${post.imageSrc}`
+      : undefined,
   };
 
   const breadcrumbJsonLd = {
@@ -97,7 +118,7 @@ export default async function BlogPost({ params }: Params) {
       {
         "@type": "ListItem",
         position: 2,
-        name: "Blog",
+        name: "Writing",
         item: "https://muntazirmehdi.com/blog",
       },
       {
@@ -119,127 +140,97 @@ export default async function BlogPost({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <div className="px-6 sm:px-8 py-12 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-[270px_76ch] lg:justify-center gap-10">
-      <aside className="hidden lg:block">
-        <div className="sticky top-24 space-y-8">
-          <Link 
-            href="/blog" 
-            className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors group"
+      <div className="px-5 sm:px-6 pt-10 sm:pt-14 pb-20 max-w-[1040px] mx-auto grid grid-cols-1 lg:grid-cols-[210px_minmax(0,68ch)] lg:justify-center gap-12">
+        <aside className="hidden lg:block">
+          <div className="sticky top-12 space-y-8">
+            <Link
+              href="/blog"
+              className="unstyled inline-flex items-center gap-1.5 mono text-xs text-muted hover:text-heading transition-colors group"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <span>Back to Writing</span>
+            </Link>
+
+            <section>
+              <div className="mono text-[0.68rem] uppercase tracking-wider text-muted mb-3">
+                Contents
+              </div>
+              <Suspense fallback={null}>
+                <BlogToc />
+              </Suspense>
+            </section>
+          </div>
+        </aside>
+
+        <article className="min-w-0 max-w-[68ch] mx-auto lg:mx-0 w-full">
+          <Link
+            href="/blog"
+            className="lg:hidden unstyled inline-flex items-center gap-1.5 mono text-xs text-muted hover:text-heading transition-colors group mb-6"
           >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Back to Writing
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+            <span>Back to Writing</span>
           </Link>
 
-          <section className="rounded-lg border border-foreground/10 bg-[color:color-mix(in_oklab,var(--heading)_2%,transparent)] p-4">
-            <div className="mono text-[0.68rem] uppercase tracking-widest text-foreground/50 mb-3">
-              On this page
+          <header className="pb-8 border-b border-[var(--border)]">
+            <div className="flex flex-wrap items-center gap-2.5 mono text-xs text-muted">
+              <span>{formattedDate}</span>
+              {post.readingTime && (
+                <>
+                  <span className="text-foreground/25" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{post.readingTime}</span>
+                </>
+              )}
+              <ViewCounter slug={slug} />
             </div>
-            <Suspense fallback={null}>
-              <BlogToc />
-            </Suspense>
-          </section>
 
-          <section className="rounded-lg border border-foreground/10 bg-[color:color-mix(in_oklab,var(--heading)_2%,transparent)] p-4">
-            <div className="mono text-[0.68rem] uppercase tracking-widest text-foreground/50 mb-3">
-              Share
-            </div>
-            <div className="flex gap-4">
-              <a 
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://muntazirmehdi.com/blog/${slug}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted hover:text-[#0077b5] transition-colors"
-                aria-label="Share on LinkedIn"
-              >
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a 
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(`https://muntazirmehdi.com/blog/${slug}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted hover:text-[#1DA1F2] transition-colors"
-                aria-label="Share on Twitter"
-              >
-                <Twitter className="h-5 w-5" />
-              </a>
-            </div>
-          </section>
-        </div>
-      </aside>
-    <article className="max-w-none">
-      <Link
-        href="/blog"
-        className="lg:hidden inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors group mb-5"
-      >
-        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        Back to Writing
-      </Link>
-      <header>
-        <div className="mb-2 flex flex-wrap items-center gap-2 mono text-[0.68rem] uppercase tracking-widest text-muted">
-          <span className="rounded border border-foreground/15 px-2 py-1">{post.year}</span>
-          {post.readingTime && (
-            <span className="rounded border border-foreground/15 px-2 py-1">{post.readingTime}</span>
-          )}
-          <ViewCounter slug={slug} />
-        </div>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-heading" style={{letterSpacing: "-0.01em"}}>
-          {post.title}
-        </h1>
-        <div className="mt-4 lg:hidden flex items-center gap-4">
-          <a
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://muntazirmehdi.com/blog/${slug}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded border border-foreground/15 px-3 py-1.5 mono text-[0.65rem] uppercase tracking-widest text-muted hover:text-accent hover:border-accent/50 transition-colors"
-            aria-label="Share on LinkedIn"
-          >
-            <Linkedin className="h-3.5 w-3.5" />
-            linkedin
-          </a>
-          <a
-            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(`https://muntazirmehdi.com/blog/${slug}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded border border-foreground/15 px-3 py-1.5 mono text-[0.65rem] uppercase tracking-widest text-muted hover:text-accent hover:border-accent/50 transition-colors"
-            aria-label="Share on Twitter"
-          >
-            <Twitter className="h-3.5 w-3.5" />
-            twitter
-          </a>
-        </div>
-      </header>
+            <h1 className="mt-3 text-2xl sm:text-[1.85rem] font-medium text-heading leading-[1.28] tracking-[-0.025em]">
+              {post.title}
+            </h1>
 
-      <div className="prose-blog mt-8">
-        {post.content}
+            {post.description && (
+              <p className="mt-3.5 text-[0.95rem] text-muted leading-relaxed">
+                {post.description}
+              </p>
+            )}
+          </header>
+
+          <div className="prose-blog mt-8">{post.content}</div>
+
+          <hr className="my-12 border-[var(--border)]" />
+          <nav
+            aria-label="Post navigation"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm"
+          >
+            <PrevNext slug={slug} />
+          </nav>
+        </article>
       </div>
-
-      <hr className="my-10 border-foreground/10" />
-      <nav className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-        <PrevNext slug={slug} />
-      </nav>
-    </article>
-    </div>
     </>
   );
 }
 
 async function PrevNext({ slug }: { slug: string }) {
   const posts = await getAllPosts();
-  const index = posts.findIndex(w => w.slug === slug);
+  const index = posts.findIndex((w) => w.slug === slug);
   const prev = index > 0 ? posts[index - 1] : undefined;
-  const next = index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined;
+  const next =
+    index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined;
   return (
     <>
       <div className="min-w-0">
         {prev && (
           <Link
             href={`/blog/${prev.slug}`}
-            className="unstyled block text-muted hover:text-accent transition-colors"
+            className="unstyled block text-muted hover:text-heading transition-colors"
           >
-            <span className="mono text-[0.65rem] uppercase tracking-widest text-foreground/45">
+            <span className="mono text-[0.68rem] uppercase tracking-wider text-muted/75">
               Previous
             </span>
-            <span className="mt-1 block leading-snug">← {prev.title}</span>
+            <span className="mt-1 block text-heading/90 leading-snug">
+              ← {prev.title}
+            </span>
           </Link>
         )}
       </div>
@@ -247,17 +238,17 @@ async function PrevNext({ slug }: { slug: string }) {
         {next && (
           <Link
             href={`/blog/${next.slug}`}
-            className="unstyled block text-muted hover:text-accent transition-colors"
+            className="unstyled block text-muted hover:text-heading transition-colors"
           >
-            <span className="mono text-[0.65rem] uppercase tracking-widest text-foreground/45">
+            <span className="mono text-[0.68rem] uppercase tracking-wider text-muted/75">
               Next
             </span>
-            <span className="mt-1 block leading-snug">{next.title} →</span>
+            <span className="mt-1 block text-heading/90 leading-snug">
+              {next.title} →
+            </span>
           </Link>
         )}
       </div>
     </>
   );
 }
-
-

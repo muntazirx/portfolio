@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, JetBrains_Mono, Newsreader } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import Analytics from "@/components/Analytics";
+import { contactEmail, siteMeta, socialLinks } from "@/data/site";
+import { getAllPosts } from "@/lib/mdx";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -17,86 +26,85 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Muntazir Mehdi — Offensive Security",
-  description:
-    "Junior offensive security professional based in Saudi Arabia. CPTS-certified, CRTP in progress, with hands-on Active Directory practice from HTB Pro Labs Dante and Zephyr.",
+  title: `${siteMeta.name} · Security notes and labs`,
+  description: siteMeta.bio,
   keywords: [
     "cybersecurity",
-    "offensive security",
-    "penetration testing",
-    "red team",
+    "security labs",
+    "Active Directory",
+    "pivoting",
+    "CRTO",
     "CPTS",
-    "CRTP",
     "BTL1",
     "eJPT",
-    "Active Directory",
     "Hack The Box",
-    "Saudi Arabia cybersecurity",
-    "SOC",
-    "threat detection",
-    "security engineering",
+    "Windows internals",
   ],
   metadataBase: new URL("https://muntazirmehdi.com"),
   alternates: { canonical: "./" },
   icons: { icon: "/profile.png" },
   openGraph: {
-    title: "Muntazir Mehdi — Offensive Security",
-    description:
-      "Junior offensive security professional based in Saudi Arabia. CPTS-certified, working through CRTP, hands-on with Active Directory in HTB Pro Labs Dante and Zephyr.",
+    title: `${siteMeta.name} · Security notes and labs`,
+    description: siteMeta.bio,
     type: "website",
     url: "https://muntazirmehdi.com",
-    siteName: "Muntazir Mehdi",
-    images: [{ url: "/profile.png", width: 400, height: 400, alt: "Muntazir Mehdi" }],
+    siteName: siteMeta.name,
+    images: [{ url: "/profile.png", width: 400, height: 400, alt: siteMeta.name }],
   },
   twitter: {
     card: "summary",
-    title: "Muntazir Mehdi — Offensive Security",
-    description:
-      "Junior offensive security professional based in Saudi Arabia. CPTS-certified, CRTP in progress, and active on HTB Pro Labs.",
+    title: `${siteMeta.name} · Security notes and labs`,
+    description: siteMeta.bio,
     images: ["/profile.png"],
   },
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const posts = await getAllPosts();
+  const commandPosts = posts.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    year: p.year,
+  }));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Muntazir Mehdi",
-    jobTitle: "Offensive Security",
-    description:
-      "Junior offensive security professional based in Saudi Arabia. CPTS-certified, working through CRTP, with practical HTB Pro Labs experience.",
+    name: siteMeta.name,
+    description: siteMeta.bio,
+    email: contactEmail,
     address: {
       "@type": "PostalAddress",
-      addressRegion: "Eastern Province",
+      addressLocality: "Al Khobar",
       addressCountry: "SA",
     },
     url: "https://muntazirmehdi.com",
-    sameAs: [
-      "https://github.com/muntazirx",
-      "https://www.linkedin.com/in/mntzr",
-      "https://app.hackthebox.com/users/1843606",
-    ],
+    sameAs: socialLinks
+      .filter((s) => s.name !== "Email")
+      .map((s) => s.href),
   };
 
   return (
     <html lang="en" className="bg-background" suppressHydrationWarning={true}>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+      <body
+        className={`${geist.variable} ${newsreader.variable} ${jetbrainsMono.variable} antialiased`}
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:p-2 focus:bg-background focus:text-foreground focus:ring-2 focus:ring-foreground/40 rounded z-50"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-3 focus:py-1.5 focus:bg-surface focus:text-heading focus:border focus:border-[var(--border-strong)] rounded z-50 mono text-xs"
         >
           Skip to content
         </a>
-        <AppShell>{children}</AppShell>
+        <AppShell posts={commandPosts}>{children}</AppShell>
         <Analytics />
       </body>
     </html>

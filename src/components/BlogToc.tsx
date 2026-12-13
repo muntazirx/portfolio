@@ -59,13 +59,18 @@ export default function BlogToc() {
 
   return (
     <nav aria-label="Table of contents">
-      <ul className="max-h-[46vh] overflow-auto pr-1 space-y-2.5 text-[0.78rem]">
+      <ul
+        className="max-h-[52vh] overflow-auto pr-1 space-y-2 text-[0.78rem]"
+        style={{ scrollbarWidth: "thin" }}
+      >
         {items.map((it) => (
           <li key={it.id} className={`group ${it.level === 3 ? "pl-4" : ""}`}>
             <a
               href={`#${it.id}`}
-              className={`leading-snug ${
-                activeId === it.id ? "text-heading font-semibold" : "text-foreground/60"
+              className={`unstyled leading-snug transition-colors ${
+                activeId === it.id
+                  ? "text-heading font-medium"
+                  : "text-muted hover:text-heading"
               } relative inline-block`}
             >
               {it.text}

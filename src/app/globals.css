@@ -2,31 +2,37 @@
 
 :root {
   color-scheme: dark;
-  /* Core palette — dark, muted, terminal-adjacent without theatrics */
-  --background: #0b1018;
-  --surface: #11172119;
-  --foreground: #9aa5b4;
-  --heading: #dce3ec;
-  --muted: #8290a6;
-  --accent: #7ee0c7;          /* mint, low-saturation */
-  --accent-dim: #3f7e6f;
-  --accent-warm: #e5c07b;
-  --border: rgba(220, 227, 236, 0.08);
-  --border-strong: rgba(220, 227, 236, 0.14);
+  /* Warm carbon-obsidian editorial palette */
+  --background: #0c0d0e;
+  --surface: #131517;
+  --surface-raised: #181b1e;
+  --surface-hover: rgba(255, 255, 255, 0.028);
+  --heading: #ededec;
+  --foreground: #a5aab2;
+  --muted: #7e8590;
+  --accent: #68c7a3;
+  --accent-dim: #3d7d65;
+  --accent-warm: #d9a55b;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --color-accent-secondary: var(--accent-warm);
   --color-heading: var(--heading);
   --color-muted: var(--muted);
-  --font-sans: var(--font-inter);
+  --color-border: var(--border);
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-newsreader);
   --font-mono: var(--font-jetbrains);
 }
 
-html, body {
+html,
+body {
   background: var(--background);
   color: var(--foreground);
 }
@@ -34,79 +40,135 @@ html, body {
 body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
     Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-feature-settings: "ss01", "cv11";
   min-height: 100vh;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
+::selection {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
   color: var(--heading);
-  letter-spacing: -0.01em;
 }
 
-a { color: inherit; }
+h1,
+h2,
+h3,
+h4 {
+  color: var(--heading);
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+}
+
 a[href]:not(.unstyled) {
-  text-decoration-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.18);
   text-underline-offset: 4px;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
 }
-a[href]:not(.unstyled):hover { text-decoration: underline; }
 
-/* Monospace utility — used for metadata, section numbers, labels */
+a[href]:not(.unstyled):hover {
+  color: var(--heading);
+  text-decoration-color: var(--accent);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 1.5px solid color-mix(in oklab, var(--accent) 75%, transparent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Editorial serif accent */
+.serif-italic {
+  font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+/* Technical monospace with tabular numerals */
 .mono {
   font-family: var(--font-mono), ui-monospace, "JetBrains Mono", "SF Mono",
     Menlo, Consolas, monospace;
   font-feature-settings: "zero", "ss01";
+  font-variant-numeric: tabular-nums;
 }
 
-/* Section heading — numbered, terminal-flavoured, still quiet */
-.section-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 0.85rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--heading);
-  letter-spacing: -0.005em;
-  margin-bottom: 2rem;
+/* Tactile keycap badge */
+.kbd-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
 }
-.section-heading::after {
-  content: "";
+
+/* Editorial section label */
+.section-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--heading);
+  letter-spacing: -0.01em;
+}
+
+/* Hairline leader connecting index title and right-aligned metadata */
+.leader-line {
   flex: 1;
   height: 1px;
   background: var(--border);
-  margin-left: 0.25rem;
-}
-.section-heading .num {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--accent);
-}
-.section-heading .sep {
-  color: var(--muted);
-  font-weight: 400;
+  transition: background-color 160ms ease;
 }
 
-/* Skill / tag pill */
+/* Signature sibling-dimming index list (paco.me / emilkowal.ski craft) */
+@media (hover: hover) {
+  .index-list:hover .index-item {
+    opacity: 0.44;
+  }
+
+  .index-list .index-item {
+    transition: opacity 170ms ease;
+  }
+
+  .index-list .index-item:hover,
+  .index-list .index-item:focus-within {
+    opacity: 1;
+  }
+
+  .index-list .index-item:hover .leader-line,
+  .index-list .index-item:focus-within .leader-line {
+    background: var(--border-strong);
+  }
+}
+
+/* Subtle tag pill (retained for CV / optional chips) */
 .pill {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   line-height: 1;
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.375rem;
-  color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
-  border: 1px solid color-mix(in oklab, var(--accent) 18%, transparent);
-}
-
-/* Focus list bullet */
-.focus-bullet::before {
-  content: "▹";
-  color: var(--accent);
-  margin-right: 0.5rem;
-  font-size: 0.9em;
+  padding: 0.32rem 0.52rem;
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 /* Screen reader only */
@@ -122,63 +184,102 @@ a[href]:not(.unstyled):hover { text-decoration: underline; }
   border-width: 0;
 }
 
-html:focus-within { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within {
+    scroll-behavior: smooth;
+  }
+}
 
-/* Kill any residual gradient overlays */
-body::before, body::after { content: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .index-list .index-item,
+  .leader-line,
+  a[href]:not(.unstyled) {
+    transition: none;
+  }
+}
 
-/* Legacy hooks retained to avoid refactoring every component */
-.gradient-text { color: var(--heading); }
-.accent-glow { color: var(--accent); }
-
-/* Blog typography */
+/* Long-form blog article typography */
 .prose-blog {
   color: var(--foreground);
-  line-height: 1.85;
-  font-size: 1rem;
+  line-height: 1.82;
+  font-size: 0.98rem;
 }
-.prose-blog p { margin: 0.9rem 0; }
+.prose-blog p {
+  margin: 0.95rem 0;
+}
 .prose-blog h2,
 .prose-blog h3 {
   color: var(--heading);
-  letter-spacing: -0.01em;
-  margin-top: 2.5rem;
-  margin-bottom: 0.6rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-top: 2.6rem;
+  margin-bottom: 0.65rem;
   scroll-margin-top: 5rem;
 }
 .prose-blog h2 {
-  font-size: 1.3rem;
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--accent);
+  font-size: 1.25rem;
 }
-.prose-blog h3 { font-size: 1.1rem; }
+.prose-blog h3 {
+  font-size: 1.06rem;
+}
+.prose-blog strong {
+  color: var(--heading);
+  font-weight: 500;
+}
 .prose-blog ul,
-.prose-blog ol { margin: 1rem 0; padding-left: 1.25rem; }
-.prose-blog ul { list-style: disc; }
-.prose-blog ol { list-style: decimal; }
-.prose-blog li { margin: 0.4rem 0; }
+.prose-blog ol {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+}
+.prose-blog ul {
+  list-style: disc;
+}
+.prose-blog ol {
+  list-style: decimal;
+}
+.prose-blog li {
+  margin: 0.4rem 0;
+}
+.prose-blog li::marker {
+  color: var(--muted);
+}
 .prose-blog a {
   color: var(--heading);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  text-decoration-color: rgba(255, 255, 255, 0.22);
 }
-.prose-blog a:hover { color: var(--accent); }
-.prose-blog hr { border-color: var(--border); }
+.prose-blog a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+.prose-blog blockquote {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 1rem;
+  color: var(--muted);
+  font-style: italic;
+  margin: 1.25rem 0;
+}
+.prose-blog hr {
+  border-color: var(--border);
+}
 .prose-blog code:not(pre code) {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.85em;
-  padding: 0.1rem 0.35rem;
-  border-radius: 0.25rem;
-  background: color-mix(in oklab, var(--accent) 7%, transparent);
-  color: var(--accent);
+  font-size: 0.84em;
+  padding: 0.14rem 0.38rem;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--heading);
 }
 .prose-blog pre {
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 6px;
   padding: 1rem;
   overflow-x: auto;
   margin: 1rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 .prose-blog .code-block pre {
   border: 0;
@@ -188,45 +289,58 @@ body::before, body::after { content: none !important; }
 
 /* Panel used by blog figures */
 .panel {
-  background: color-mix(in oklab, var(--heading) 3%, transparent);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 6px;
 }
 
-/* CV bullet — small arrow, terminal-flavoured */
+/* CV bullet */
 .cv-bullet::before {
-  content: ">";
+  content: "·";
   position: absolute;
   left: 0;
   top: 0;
-  color: var(--accent);
+  color: var(--muted);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.85em;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-/* Print rules — clean, single-page-friendly black-on-white */
+/* Print rules for /cv */
 @media print {
   :root {
+    color-scheme: light;
     --background: #ffffff;
+    --surface: #ffffff;
     --foreground: #1f2937;
     --heading: #0f172a;
     --muted: #6b7280;
     --accent: #0f766e;
     --accent-warm: #b45309;
     --border: rgba(15, 23, 42, 0.12);
+    --border-strong: rgba(15, 23, 42, 0.22);
   }
-  html, body {
+  html,
+  body {
     background: #ffffff;
     color: #1f2937;
   }
-  a { text-decoration: none !important; color: inherit !important; }
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
   .cv-page {
     max-width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
   }
-  .cv-page section { break-inside: avoid; }
-  .cv-page header { break-after: avoid; }
-  .cv-page article { break-inside: avoid; }
+  .cv-page section {
+    break-inside: avoid;
+  }
+  .cv-page header {
+    break-after: avoid;
+  }
+  .cv-page article {
+    break-inside: avoid;
+  }
 }
