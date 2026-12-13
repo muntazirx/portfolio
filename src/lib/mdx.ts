@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import matter from "gray-matter";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 import Image from "next/image";
@@ -128,38 +129,26 @@ export async function getAllPosts(): Promise<Omit<BlogPost, "content">[]> {
   }
 
   const files = fs.readdirSync(contentDir);
-  const posts = await Promise.all(
-    files
-      .filter((file) => file.endsWith(".mdx"))
-      .map(async (file) => {
-        const slug = file.replace(/\.mdx$/, "");
-        const source = fs.readFileSync(path.join(contentDir, file), "utf8");
+  const posts = files
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) => {
+      const slug = file.replace(/\.mdx$/, "");
+      const source = fs.readFileSync(path.join(contentDir, file), "utf8");
+      const { data } = matter(source);
 
-        const { frontmatter } = await compileMDX<{
-          title: string;
-          year: string;
-          date?: string;
-          readingTime?: string;
-          imageSrc?: string;
-          description?: string;
-          keywords?: string[];
-        }>({
-          source,
-          options: { parseFrontmatter: true },
-        });
-
-        return {
-          slug,
-          title: frontmatter.title,
-          year: frontmatter.year,
-          date: frontmatter.date,
-          readingTime: frontmatter.readingTime,
-          imageSrc: frontmatter.imageSrc,
-          description: frontmatter.description,
-          keywords: frontmatter.keywords,
-        };
-      })
-  );
+      return {
+        slug,
+        title: String(data.title ?? ""),
+        year: String(data.year ?? ""),
+        date: data.date ? String(data.date) : undefined,
+        readingTime: data.readingTime ? String(data.readingTime) : undefined,
+        imageSrc: data.imageSrc ? String(data.imageSrc) : undefined,
+        description: data.description ? String(data.description) : undefined,
+        keywords: Array.isArray(data.keywords)
+          ? data.keywords.map(String)
+          : undefined,
+      };
+    });
 
   return posts.sort((a, b) => {
     const aDate = a.date ?? `${a.year}-01-01`;
