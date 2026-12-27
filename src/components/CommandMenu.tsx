@@ -92,7 +92,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       {
         id: "home",
         group: "Pages",
-        label: "Index",
+        label: "Home",
         hint: "/",
         action: () => {
           closeMenu();
@@ -112,7 +112,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       {
         id: "cv",
         group: "Pages",
-        label: "Curriculum Vitae",
+        label: "CV",
         hint: "/cv",
         action: () => {
           closeMenu();

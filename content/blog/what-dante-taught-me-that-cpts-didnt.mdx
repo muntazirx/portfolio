@@ -2,26 +2,25 @@
 title: "Root Is Not the End in the HTB Dante Pro Lab"
 year: "2026"
 date: "2026-04-27"
-readingTime: "6 min read"
+readingTime: "5 min read"
 imageSrc: "/logos/dante_logo1.png"
-description: "Dante forced me to practice pivoting, credential reuse and cleaner notes, and taught me to treat root as the start of the real work."
+description: "Notes from finishing the Hack The Box Dante Pro Lab before CPTS: getting comfortable with Ligolo-ng, tracking reused credentials, and treating root as a pivot point."
 keywords: ["Hack The Box", "Dante", "CPTS", "pivoting", "Ligolo-ng", "Active Directory", "internal pentesting", "credential reuse", "Pro Labs"]
 ---
 
-If you are working through the Hack The Box CPTS path, Dante is probably one of the first labs that makes you realize standalone boxes do not prepare you for everything.
+Working through the Hack The Box CPTS Academy path gives you solid fundamentals, but standalone HTB boxes still train you into a single-machine mindset. Before sitting my CPTS exam, I spent about a month going through the Dante and Zephyr Pro Labs. Dante was the one where multi-hop pivoting, credential tracking, and post-exploitation finally had to hold up across a full network rather than a single afternoon box.
 
-Before sitting my CPTS exam, I spent about a month working through Dante and Zephyr. Dante was the one that forced me to get comfortable with pivoting, credential reuse, and moving through a network without being handed a clean path.
-
-This is not a walkthrough, and I will not be spoiling machines or flags. It is more of a review of what Dante felt like, what helped me, and what I wish I had taken more seriously before starting.
+This isn't a walkthrough and doesn't spoil any machines or flags. It's a breakdown of what the lab felt like, the habits that helped me finish it, and a few mistakes that slowed me down early on.
 
 <div className="my-6 rounded-lg border border-accent/25 bg-[color:color-mix(in_oklab,var(--accent)_7%,transparent)] p-4">
   <div className="mono mb-2 text-[0.7rem] uppercase tracking-widest text-accent">
     tl;dr
   </div>
   <span className="block text-sm leading-relaxed text-foreground/90">
-    Learn Ligolo-ng before you start. Track credentials from machine 1. Don't
-    treat root like the end. And if you're doing this over weekends, draw the
-    map.
+    Get comfortable with Ligolo-ng before day one, maintain live{" "}
+    <code>users.txt</code> and <code>passwords.txt</code> files from the first
+    machine, check network interfaces and configs after getting root, and draw
+    the subnet map if you&apos;re spreading the lab across weekends.
   </span>
 </div>
 
@@ -35,31 +34,17 @@ This is not a walkthrough, and I will not be spoiling machines or flags. It is m
   />
 </div>
 
-## What Is Dante?
+## What Dante Covers
 
-Dante is a Hack The Box Pro Lab. 14 machines. Multiple subnets. Windows and Linux. 27 flags. On paper, that sounds manageable.
+Dante is an enterprise-style Hack The Box Pro Lab spanning 14 Windows and Linux machines across multiple internal subnets, with 27 flags in total. HTB labels it beginner-friendly relative to harder Pro Labs, which is fair, though if most of your practice so far has been standalone boxes or guided Academy labs, managing 14 interconnected hosts at once is still a noticeable jump.
 
-In practice, the number of machines is not the hard part. The hard part is realizing that one compromised host may only matter because of what it lets you reach next. After a while, I stopped thinking about flags first and started asking a better question:
+The biggest adjustment for me was how connected the machines are. Compromising a host rarely matters just for the flag sitting on its filesystem; most of the time, that machine exists to expose an internal subnet or hand you credentials that unlock something two segments deeper.
 
-**What does this box give me access to?**
+## Living Inside Ligolo-ng
 
-That mindset shift is what made Dante valuable.
+Past the initial perimeter hosts, you stop scanning targets directly from your own attack VM. Almost everything routes through dual-homed machines you've already compromised as new internal networks open up.
 
-HTB labels Dante as beginner-friendly, and I understand why compared to harder Pro Labs. But if your experience is mostly standalone HTB boxes or Academy modules, Dante is still a serious jump.
-
-## Pivoting Is the Whole Lab
-
-The biggest lesson Dante taught me is that pivoting is not something you use once in a while. In Dante, pivoting becomes the whole workflow.
-
-After the first few machines, you are no longer just scanning from your own box and attacking whatever is exposed. You are routing through compromised hosts, checking what each machine can reach, and trying to understand how the network opens up as you move through it.
-
-Before I started, my friend [Justin](https://medium.com/@justinkt) gave me one piece of advice that saved me a lot of frustration:
-
-**Learn Ligolo-ng properly.**
-
-I am glad I listened.
-
-The CPTS path covers tunneling, but Dante made me rely on it constantly. Once I stopped fighting with Ligolo-ng and got comfortable with the workflow, the lab became much easier to reason about. I still kept Chisel around as a backup, but Ligolo-ng quickly became my main way of moving through the network.
+Before I started, my friend [Justin](https://medium.com/@justinkt) gave me one piece of advice that saved me hours of frustration: learn **Ligolo-ng** properly before touching the lab. The CPTS modules cover several tunneling tools, and I still kept **Chisel** around as a fallback for quick port forwards, but Ligolo-ng handled nearly all of my routing in Dante. Once setting up TUN interfaces and chaining double pivots felt routine, reasoning about the network got much easier.
 
 <div className="panel rounded-lg p-4 my-8 text-center">
   <Image
@@ -72,99 +57,49 @@ The CPTS path covers tunneling, but Dante made me rely on it constantly. Once I 
   />
 </div>
 
-A lot of people recommend drawing a full network map for Dante. That is good advice.
+Most Dante reviews recommend drawing a visual network diagram as you go. I skipped drawing a formal diagram and instead tracked subnets, compromised hosts, NICs, and active routes in text notes while working on the lab daily. That worked fine while everything was fresh in my head, though I wouldn't recommend skipping the diagram if you're chipping away at Dante over weekends. Take a three-day break three pivots deep without a map and you'll burn the first hour back just remembering which host routes to which `/24`.
 
-Personally, I kept notes on subnets, credentials, compromised hosts, and routes. After a while, the topology started to make sense in my head.
+## Tracking Reused Credentials
 
-Would I recommend skipping the map? Not really.
+Standalone CTF boxes build a bad habit: get root, grab `root.txt`, and immediately forget the machine exists. Doing that in Dante stalls your progress fast.
 
-If you are doing Dante every day, you might get away with keeping some of it in your head. If you are doing it over weekends or taking long breaks, draw the map. You will forget routes faster than you think.
+Password reuse shows up constantly across the lab, and credentials sitting in a config file or database on host three frequently turn out to be your way onto host eight. To keep from losing track, I kept two plain-text files open alongside my notes the entire time: `users.txt` and `passwords.txt`.
 
-## Credentials Matter More Than You Expect
+Every time I landed on a machine or escalated privileges, I looted it before moving on. Any local username, password, hash, config secret, or shell history clue went straight into those lists. Whenever a new internal subnet opened up, validating those accumulated lists across SMB, WinRM, and SSH with **NetExec** regularly turned up valid access without needing a fresh exploit.
 
-Dante punished one bad habit I had from normal HTB boxes: compromising a machine, grabbing the flag, and mentally moving on.
+## Why Root Isn't the Finish Line
 
-That does not work well here.
+In a standalone box, getting `root` or `NT AUTHORITY\SYSTEM` is the end of the session. In Dante, root is often where the box actually starts being useful, because elevated access finally lets you dump hashes, read protected service configs, and inspect the host's network state properly.
 
-Every machine can contain something useful for later. A username, password, hash, config file, internal interface, reachable subnet, or just a small clue that does not make sense until later.
+Before walking away from any rooted machine, I got into the habit of checking four things:
 
-The biggest habit I built during Dante was maintaining custom credential lists.
+- All network interfaces, ARP caches, and routing tables (`ip a`, `ip route`, `ipconfig /all`, `arp -a`) to spot hidden subnets.
+- Internal-only listening ports (`ss -tulnp` or `netstat -ano`) that weren't exposed externally.
+- Web roots, backup archives, scheduled tasks, and user directories for hardcoded credentials or SSH keys.
+- Whether the host could reach services on adjacent segments that my previous pivot couldn't see.
 
-Every username and password I found went into my notes and into separate `users.txt` and `passwords.txt` files. Those files stayed open constantly. Any time I found something new, I updated them before moving on.
+Treating the flag as a checkpoint rather than the exit saved me from having to backtrack later.
 
-The loop became simple:
+## Getting Stuck Mid-Lab
 
-1. Compromise a host.
-2. Loot it properly.
-3. Update the credential lists.
-4. Check what the machine can reach.
-5. Validate access against internal services.
-6. Repeat.
-7. Constantly.
+There were still plenty of sessions where I had tunnels up, shells on half a dozen machines, and zero idea what my next move was. Almost every time I hit a wall in Dante, the problem wasn't some obscure exploit technique. Either I had found a credential two days earlier and forgotten to test it against a newly discovered host, or I had rushed off a rooted box after grabbing its flag and missed a clue sitting in a service config or a user's home directory.
 
-NetExec helped a lot here. When I had a credential pair and did not know where it worked, I could quickly test it across internal services instead of manually guessing one host at a time.
+Whenever progress stalled, going back through my host notes from machine one and re-checking looted credentials against every reachable service usually shook loose whatever I'd missed.
 
-Password reuse is a big part of Dante, so even if a credential looks useless at first, keep it. More than once, something I found earlier only became useful later.
+## Tools and Note Structure
 
-## Root Is Not The End
+A short list of tools carried most of the lab for me:
 
-One of my favorite lessons from Dante is this:
+- **Ligolo-ng:** My primary tunneling tool for routing traffic across multiple internal hops.
+- **Chisel:** Handy backup when I just wanted a quick single-port forward.
+- **LinPEAS and WinPEAS:** Usually the first thing I ran after landing a low-privileged shell to spot quick privilege escalation paths and stored credentials, followed by manual checks of configs and network interfaces.
+- **NetExec:** Made testing harvested credentials and enumerating shares across internal subnets fast.
 
-**In a normal box, root or SYSTEM feels like the end. In Dante, that might only be where the machine becomes useful.**
+Beyond tooling, keeping one consistent note template per host (IPs and interfaces, open ports, credentials found, flags collected, and routes added) mattered more than anything else once the compromised host count climbed past five or six. If I were starting Dante over from scratch, I'd set that template up before scanning the very first IP instead of cleaning up messy notes halfway through.
 
-That changed how I approached post-exploitation.
+## Should You Do Dante Before CPTS?
 
-Instead of rushing away after getting the flag, I had to slow down and ask better questions:
-
-- What networks can this machine see?
-- Are there internal services I missed?
-- Are there files, configs, or credentials lying around?
-- Does this host help me reach something I could not touch before?
-
-That was probably the biggest difference between Dante and standalone boxes. The flag is not always the real reward. Sometimes the real reward is the access the machine gives you.
-
-## The Part Where I Felt Stuck
-
-There were moments where I had access to a machine, had routes set up, had notes open, and still had no idea what to do next.
-
-Not because the lab was impossible, but because I had too many loose threads and not enough structure.
-
-That is where Dante becomes frustrating.
-
-Sometimes the answer is already in your notes, but you did not recognize it the first time. Or you found a credential earlier and forgot to test it somewhere else. Or you got root and moved on too quickly.
-
-That frustration is also why the lab is useful. It forces you to become more disciplined.
-
-## Tools That Helped Me
-
-These are the tools I was glad to have ready before and during the lab:
-
-- **Ligolo-ng:** The main tool I used for pivoting. If you learn one thing before Dante, make it this.
-- **Chisel:** Useful as a backup tunneling option.
-- **LinPEAS and WinPEAS:** Helpful for privilege escalation enumeration, but not a replacement for manual checks. In fact, when you land on a machine, run these tools first.
-- **NetExec:** Great for validating credentials and checking access across internal services.
-
-The tool that mattered most was still my notes.
-
-Messy notes make Dante harder than it needs to be. Clean notes make the lab feel much more manageable.
-
-## What I Would Do Differently
-
-If I started Dante again, I would be more disciplined from the first machine.
-
-I would track credentials, subnets, routes, and compromised hosts more cleanly instead of assuming I would remember everything. When you are deep in the lab, it is easy to think a route or credential pair is obvious.
-
-Two days later, it is not obvious at all.
-
-I would also slow down more after getting root or SYSTEM. Dante rewards post-exploitation, and some of the most useful progress comes after the flag.
-
-## Was Dante Worth It?
-
-Yes, absolutely.
-
-Dante was the lab where pivoting stopped being something I had studied and became something I had to manage for hours at a time. It made me more comfortable with internal enumeration, credential reuse, and thinking about a network as a whole instead of a list of separate machines.
-
-If you are preparing for CPTS, I think Dante is worth doing before the exam. It will not replace the Academy path, but it will make you faster and more comfortable with the things you already learned.
+If you have the time before your exam, yes. Dante won't replace the HTB Academy modules, since CPTS tests plenty of specific techniques from the path, but it gives you hours of practice keeping tunnels stable, managing credential lists, and enumerating internal networks without losing the thread across a multi-day engagement.
 
 <figure className="my-8">
   <Image

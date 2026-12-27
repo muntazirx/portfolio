@@ -72,18 +72,8 @@ export default async function Home() {
       <section aria-label="Introduction" className="pb-14 border-b border-[var(--border)]">
         <LocalClock />
 
-        <h1 className="mt-5 text-[1.38rem] sm:text-[1.62rem] leading-[1.42] font-normal text-heading tracking-[-0.025em]">
-          {siteMeta.intro.includes("until they make sense to me") ? (
-            <>
-              {siteMeta.intro.split("until they make sense to me")[0]}
-              <span className="serif-italic text-heading">
-                until they make sense to me
-              </span>
-              {siteMeta.intro.split("until they make sense to me")[1]}
-            </>
-          ) : (
-            siteMeta.intro
-          )}
+        <h1 className="mt-5 text-[1.32rem] sm:text-[1.52rem] leading-[1.45] font-normal text-heading tracking-[-0.022em]">
+          {siteMeta.intro}
         </h1>
 
         <div className="mt-5 space-y-3.5 text-[0.93rem] leading-[1.76] text-foreground">
@@ -178,7 +168,6 @@ export default async function Home() {
       <section id="labs" className="py-14 border-b border-[var(--border)]">
         <div className="flex items-baseline justify-between gap-4 mb-6">
           <h2 className="section-label">Labs &amp; Experiments</h2>
-          <span className="mono text-xs text-muted">Field notes</span>
         </div>
 
         <ul className="index-list space-y-7">
@@ -296,7 +285,6 @@ export default async function Home() {
       <section id="certifications" className="py-14">
         <div className="flex items-baseline justify-between gap-4 mb-6">
           <h2 className="section-label">Credentials</h2>
-          <span className="mono text-xs text-muted">Verified</span>
         </div>
 
         <ul className="index-list space-y-3.5">

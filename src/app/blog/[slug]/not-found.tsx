@@ -9,7 +9,7 @@ export default function BlogNotFound() {
         Post not found
       </h1>
       <p className="mt-2.5 text-sm text-muted max-w-md leading-relaxed">
-        The writeup you requested does not exist or has moved.
+        This post doesn&apos;t exist or has moved.
       </p>
       <div className="mt-7 flex items-center gap-5 text-sm">
         <Link
@@ -23,7 +23,7 @@ export default function BlogNotFound() {
           href="/"
           className="unstyled text-muted hover:text-heading transition-colors"
         >
-          Index
+          Home
         </Link>
       </div>
     </div>

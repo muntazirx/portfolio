@@ -6,7 +6,7 @@ import { getAllPosts } from "@/lib/mdx";
 export const metadata: Metadata = {
   title: "Writing · Muntazir Mehdi",
   description:
-    "Notes and writeups by Muntazir Mehdi on labs, exams and security experiments.",
+    "Lab reviews, exam writeups, and security notes by Muntazir Mehdi.",
   keywords: [
     "cybersecurity blog",
     "security labs",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Writing · Muntazir Mehdi",
     description:
-      "Notes and writeups by Muntazir Mehdi on labs, exams and security experiments.",
+      "Lab reviews, exam writeups, and security notes by Muntazir Mehdi.",
     type: "website",
     url: "https://muntazirmehdi.com/blog",
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Writing · Muntazir Mehdi",
     description:
-      "Notes and writeups by Muntazir Mehdi on labs, exams and security experiments.",
+      "Lab reviews, exam writeups, and security notes by Muntazir Mehdi.",
     images: ["/profile.png"],
   },
 };
@@ -63,7 +63,7 @@ export default async function BlogIndexPage() {
             Writing
           </h1>
           <p className="mt-2 text-sm text-muted max-w-lg leading-relaxed">
-            Notes from labs, exams, and mistakes I do not want to repeat.
+            Lab reviews, exam notes, and writeups from VMs I&apos;ve been testing.
           </p>
         </div>
 

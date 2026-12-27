@@ -2,17 +2,15 @@
 title: "Root Without a Password via Copy Fail 2 on Ubuntu 24.04"
 year: "2026"
 date: "2026-05-11"
-readingTime: "8 min read"
+readingTime: "6 min read"
 imageSrc: "/blog/dirty-frag/copyfail2-banner.jpg"
-description: "I tested the public Copy Fail 2 PoC on Ubuntu 24.04, traced how the CVE-2026-43284 xfrm and ESP page cache write reached root, and checked the mitigation in my VM."
+description: "Testing the public Copy Fail 2 (CVE-2026-43284) PoC on an Ubuntu 24.04 VM, tracing how the xfrm/ESP page-cache write modifies /etc/passwd in memory, and verifying the module blacklist mitigation."
 keywords: ["Dirty Frag", "Copy Fail 2", "CVE-2026-43284", "CVE-2026-43500", "Linux kernel", "Ubuntu 24.04", "local privilege escalation", "page cache", "xfrm", "ESP", "RxRPC", "Dirty Pipe"]
 ---
 
-I tested the public Copy Fail 2 proof of concept on a fresh Ubuntu 24.04 live server VM. It worked.
+I spun up a fresh Ubuntu 24.04 live server VM (`6.8.0-111-generic`) to test the public Copy Fail 2 local privilege escalation proof of concept. It worked cleanly on the first run: without needing a sudo password, winning a noisy race, or crashing the kernel, it overwrote `/etc/passwd` inside the Linux page cache, popped a root shell, and restored the cached line afterward while leaving the file on disk untouched.
 
-No sudo password. No kernel panic. No unstable race. The exploit quietly changed what `/etc/passwd` looked like in memory, used that to open a root shell, and then cleaned up afterward. The file on disk was never rewritten in the normal way.
-
-This writeup covers the Copy Fail 2 xfrm and ESP path. Dirty Frag is related context, especially the RxRPC side, but I only ran the Copy Fail 2 PoC in my VM. The full Dirty Frag chain is not covered here.
+This writeup covers my VM test of the `xfrm` and ESP path used by Copy Fail 2, how the page-cache write turns an unprivileged account into `uid=0`, and how I verified the temporary module blacklist mitigation.
 
 <figure className="my-8">
   <Image
@@ -28,140 +26,78 @@ This writeup covers the Copy Fail 2 xfrm and ESP path. Dirty Frag is related con
   </figcaption>
 </figure>
 
-## Clearing Up The Naming
+## Copy Fail, Copy Fail 2, and Dirty Frag
 
-There are a few names floating around, and they are worth separating before going further.
+A few overlapping names are circulating around these bugs, so it helps to separate them upfront:
 
-- Copy Fail is the earlier vulnerability in this family, tracked as [CVE-2026-31431](https://www.cve.org/CVERecord?id=CVE-2026-31431). Its common mitigation focused on blocking `algif_aead`.
-- Copy Fail 2 is the public PoC I tested here. It targets [CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284), the xfrm and ESP page cache write issue.
-- Dirty Frag is the broader research from [Hyunwoo Kim](https://x.com/v4bel). It chains [CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284) with [CVE-2026-43500](https://www.cve.org/CVERecord?id=CVE-2026-43500), the related RxRPC page cache write issue.
+- **Copy Fail ([CVE-2026-31431](https://www.cve.org/CVERecord?id=CVE-2026-31431)):** The earlier vulnerability in this family. Most temporary workarounds for it focused on blacklisting `algif_aead`.
+- **Copy Fail 2 ([CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284)):** The public PoC I tested here, which abuses an `xfrm` / IPsec ESP path to write into the kernel page cache.
+- **Dirty Frag:** Broader research by [Hyunwoo Kim](https://x.com/v4bel) chaining [CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284) (`xfrm` / ESP) with [CVE-2026-43500](https://www.cve.org/CVERecord?id=CVE-2026-43500), a second page-cache write primitive in `RxRPC`.
 
-So this post is specifically about Copy Fail 2 and `CVE-2026-43284`. I mention Dirty Frag because the mitigation overlaps and because it explains why blocking only the old Copy Fail path is not enough.
+Everything I ran in my VM exercises the standalone Copy Fail 2 (`xfrm` / ESP) path. I still bring Dirty Frag into the discussion below because its `RxRPC` primitive explains why the recommended module blacklist covers both subsystems, and why an old `algif_aead` block from the first Copy Fail won't protect a machine here.
 
-## The Short Version
+## Test Environment
 
-The PoC I ran was Copy Fail 2, using the xfrm and ESP page cache write path.
-
-Dirty Frag is related context. It chains the xfrm and ESP issue with an RxRPC issue to cover more environments. My screenshots below show the xfrm and ESP path only.
-
-The important idea is simple. A local unprivileged user gets a way to write into the kernel page cache, then turns that into root access.
-
-I tested the xfrm and ESP path on Ubuntu 24.04 with kernel `6.8.0-111-generic`.
-
-It worked.
-
-## My Test Environment
-
-The target was a normal Ubuntu 24.04 live server VM.
+The target was a stock Ubuntu 24.04 live server VM running kernel `6.8.0-111-generic`:
 
 ```bash
 uname -r
 6.8.0-111-generic
 ```
 
-My user was not root:
+I ran the test from an ordinary unprivileged user account without entering a sudo password:
 
 ```bash
 id
 uid=1000(muntazir) gid=1000(muntazir) groups=1000(muntazir),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),101(lxd)
 ```
 
-The relevant `/etc/passwd` entry looked normal:
+Before running the exploit, my entry in `/etc/passwd` was standard:
 
 ```text
 muntazir:x:1000:1000:muntazir:/home/muntazir:/bin/bash
 ```
 
-After running the PoC, I landed here:
+Running the PoC dropped me straight into a root shell:
 
 ```bash
 root@dirty:/# id
 uid=0(root) gid=0(root) groups=0(root)
 ```
 
-That was the point where this stopped being theoretical for me.
+## Page-Cache Poisoning and xfrm / ESP
 
-## Why The Page Cache Matters
+When Linux reads a file like `/etc/passwd` from disk, it keeps those pages cached in memory so subsequent reads don't have to hit storage every time. Unprivileged users are obviously allowed to read `/etc/passwd`, which loads its pages into the cache, and the kernel enforces read-only permissions so those cached pages can't be modified by non-root processes.
 
-When Linux reads a file from disk, it usually keeps the contents in memory. That memory is the page cache.
+If a kernel bug lets a local user write into page-cache-backed memory anyway, userland binaries such as `su`, `login`, and PAM modules will read the attacker-modified bytes straight out of RAM even though the underlying file on disk hasn't been touched. That's the same general bug class [Dirty Pipe (CVE-2022-0847)](https://nvd.nist.gov/vuln/detail/CVE-2022-0847) made famous in 2022, and it keeps resurfacing whenever optimized zero-copy paths mishandle page ownership or writability flags.
 
-If multiple processes read `/etc/passwd`, they may all read the same cached copy from memory instead of going back to disk each time. That is normal, and it is one reason Linux file IO is fast.
+In Copy Fail 2, the vulnerable fast path lives in `xfrm` (the Linux kernel's IPsec transformation framework) and ESP (Encapsulating Security Payload, which handles encrypted IPsec packet payloads). Rather than copying packet buffers byte for byte, zero-copy paths shuffle page references around for throughput. Mishandling page write safety across that path gives a local user a controlled write primitive into cached file pages.
 
-The cache is supposed to be protected. A normal user can read files they have permission to read, but they should not be able to write into the cached copy of a file they do not own.
+## Why Dirty Frag Pairs xfrm With RxRPC
 
-That boundary matters a lot.
+The `xfrm` / ESP primitive is present across most Linux distributions, but triggering it as an unprivileged user requires creating a user and network namespace. On recent Ubuntu releases where AppArmor restricts unprivileged user namespace creation, the standalone `xfrm` / ESP exploit can be blocked before it reaches the vulnerable code path.
 
-If an unprivileged user can write into the page cache for `/etc/passwd`, programs like `su`, PAM, and login tools may read attacker controlled data from memory while the actual file on disk still looks legitimate.
+As documented in the Dirty Frag repository, the `RxRPC` bug ([CVE-2026-43500](https://www.cve.org/CVERecord?id=CVE-2026-43500)) has the opposite profile: it doesn't require unprivileged user namespaces, though many distributions don't ship or allow autoloading `rxrpc.ko` by default. Ubuntu happens to make `rxrpc.ko` available, which is why Dirty Frag pairs both bugs together: `xfrm` / ESP covers distros where unprivileged namespaces work, and `RxRPC` covers hardened Ubuntu setups where user namespaces are restricted.
 
-That is the class of bug Dirty Pipe made famous.
+In my Ubuntu 24.04 live server VM, namespaces were reachable out of the box, so the standalone Copy Fail 2 PoC succeeded directly over `xfrm` and ESP.
 
-## Same Bug Class, Different Path
+## What the PoC Did on My VM
 
-[Dirty Pipe](https://nvd.nist.gov/vuln/detail/CVE-2022-0847) showed that a kernel fast path could accidentally allow writes into page cache backed memory.
-
-The earlier Copy Fail issue followed the same general pattern through a different subsystem. Copy Fail 2 does it through xfrm and ESP. Dirty Frag chains xfrm and ESP with RxRPC.
-
-The scary part is not that one subsystem had a bug. The scary part is that the same kind of failure keeps appearing in different optimized kernel paths.
-
-This is not about guessing passwords or abusing a bad sudo rule. It is about convincing the kernel to write where it should never write.
-
-## What xfrm And ESP Have To Do With This
-
-`xfrm` is the Linux kernel framework used for IPsec transformations. ESP, short for Encapsulating Security Payload, is part of IPsec and handles encrypted packet data.
-
-Most users never interact with this directly. It is networking plumbing.
-
-The bug used by Copy Fail 2 abuses a zero-copy fast path in this area. Instead of copying bytes from one buffer to another, the kernel can move page references around for performance. That optimization is valid, but it becomes dangerous if page ownership and write safety are not handled correctly.
-
-In this case, the result is a page cache write primitive.
-
-That means a local user can influence data that later gets read as if it came from a real system file.
-
-## Why Dirty Frag Chains Two Bugs
-
-The xfrm and ESP path is not available on every system. Understanding why explains the Dirty Frag chain.
-
-According to the Dirty Frag README, the xfrm and ESP primitive is powerful and present on most distributions, but it requires the privilege to create a namespace. Some Ubuntu systems block unprivileged user namespace creation through AppArmor policy. In that environment, the xfrm and ESP path alone may fail.
-
-The RxRPC primitive is different. It does not require namespace creation privileges, but the `rxrpc.ko` module is not included or loaded everywhere. Ubuntu is the important exception called out by the Dirty Frag research, because `rxrpc.ko` may be available there by default.
-
-That is why Dirty Frag chains both issues. xfrm and ESP covers many systems where namespaces are allowed. RxRPC covers Ubuntu environments where namespace creation is blocked but RxRPC is available.
-
-In my VM, Copy Fail 2 worked because the xfrm and ESP path was reachable. On a more locked-down Ubuntu system, the standalone Copy Fail 2 PoC may fail while the full Dirty Frag chain could still have a working path.
-
-## What The PoC Did On My VM
-
-The exploit looked for a suitable line in `/etc/passwd`.
-
-On my system, it selected the `fwupd-refresh` line because it was long enough to replace cleanly without changing the file size.
-
-The injected line looked like this:
+To avoid corrupting offsets or changing `/etc/passwd`'s file length, the PoC looks for an existing system account line long enough to overwrite in place. On my VM, it picked `fwupd-refresh` and replaced those cached bytes with a padded `uid=0` entry:
 
 ```text
 sick::0:0:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:/:/bin/bash
 ```
 
-The important details are:
+Leaving the second colon-delimited password field empty takes advantage of Ubuntu's default PAM setup (`pam_unix.so nullok`), which permits passwordless authentication for accounts that explicitly have an empty password field. Even on a system without `nullok`, arbitrary page-cache writes against authentication files can still be weaponized by injecting a known password hash instead; the empty password simply keeps the public PoC self-contained.
 
-- username: `sick`
-- UID: `0`
-- GID: `0`
-- password field: empty
-- shell: `/bin/bash`
-
-A UID of `0` means root.
-
-The empty password field matters because of how PAM is configured on many Ubuntu systems. With `pam_unix.so nullok`, an empty password can be accepted for an account that has no password set.
-
-Even without `nullok`, the primitive would still be serious. A controlled page cache write against authentication related files could be shaped in other ways. The empty-password `sick` account just makes this PoC clean and easy to demonstrate.
-
-So after the page cache mutation landed, the PoC used:
+Once the page-cache write landed, the script invoked:
 
 ```bash
 su - sick
 ```
 
-PAM read `/etc/passwd`, saw the injected UID 0 account, accepted the empty password path, and gave me a root shell.
+PAM read the poisoned `/etc/passwd` page from memory, saw `sick` with UID 0 and no password, and spawned a root login shell.
 
 <figure className="my-8">
   <Image
@@ -173,20 +109,13 @@ PAM read `/etc/passwd`, saw the injected UID 0 account, accepted the empty passw
     sizes="(min-width: 1024px) 760px, 100vw"
   />
   <figcaption className="mt-2 text-center text-sm text-muted">
-    The exploit verified the page cache mutation, then switched to the injected UID 0 user.
+    The PoC verified the page-cache mutation and switched to the injected UID 0 account.
   </figcaption>
 </figure>
 
-## Proof That It Was Real Root
+## Verifying Host Root and Cleanup
 
-After landing in the shell, I checked the user ID:
-
-```bash
-id
-uid=0(root) gid=0(root) groups=0(root)
-```
-
-Then I checked `/etc/passwd` and `/etc/shadow`.
+From the new shell, I verified `id` and inspected `/etc/passwd`, where the injected `sick` entry was visible to any process reading the file:
 
 <figure className="my-8">
   <Image
@@ -198,11 +127,11 @@ Then I checked `/etc/passwd` and `/etc/shadow`.
     sizes="(min-width: 1024px) 760px, 100vw"
   />
   <figcaption className="mt-2 text-center text-sm text-muted">
-    `/etc/passwd` showed the injected `sick` account with UID 0.
+    `/etc/passwd` showing the injected `sick` account at UID 0.
   </figcaption>
 </figure>
 
-Reading `/etc/shadow` confirmed this was not just a fake root inside a namespace.
+Dumping `/etc/shadow` confirmed this was real host root rather than a mapped root UID inside an isolated user namespace:
 
 <figure className="my-8">
   <Image
@@ -214,21 +143,17 @@ Reading `/etc/shadow` confirmed this was not just a fake root inside a namespace
     sizes="(min-width: 1024px) 620px, 100vw"
   />
   <figcaption className="mt-2 text-center text-sm text-muted">
-    Reading `/etc/shadow` and checking the kernel version from the root shell.
+    Reading `/etc/shadow` and confirming kernel `6.8.0-111-generic` from the root shell.
   </figcaption>
 </figure>
 
-## Cleanup
-
-The PoC also had a cleanup mode.
-
-After exiting the root shell, I ran:
+After exiting the root shell, I tested the PoC's cleanup flag:
 
 ```bash
 ./run.sh --clean
 ```
 
-It restored the original `fwupd-refresh` line and removed the state file.
+That wrote the original `fwupd-refresh` bytes back into the cached page and deleted its temporary state file.
 
 <figure className="my-8">
   <Image
@@ -240,25 +165,19 @@ It restored the original `fwupd-refresh` line and removed the state file.
     sizes="(min-width: 1024px) 760px, 100vw"
   />
   <figcaption className="mt-2 text-center text-sm text-muted">
-    Cleanup restored the original line that had been used during the test.
+    Cleanup restoring the original `fwupd-refresh` entry in `/etc/passwd`.
   </figcaption>
 </figure>
 
-## Testing The Mitigation
+## Testing the Module Blacklist Mitigation
 
-For the earlier Copy Fail issue, many people focused on blocking `algif_aead`.
-
-That does not stop this path.
-
-Copy Fail 2 used xfrm and ESP in my test. Dirty Frag also discusses RxRPC, so the temporary mitigation blocks both the demonstrated xfrm and ESP path and the related RxRPC module path:
+Until you can boot onto a patched kernel, the temporary mitigation blocks autoloading for both the `esp4` / `esp6` modules used by Copy Fail 2 and the `rxrpc` module used by Dirty Frag, unloads them if they aren't currently in use, and flushes the page cache:
 
 ```bash
 sudo sh -c "printf 'install esp4 /bin/false\ninstall esp6 /bin/false\ninstall rxrpc /bin/false\n' > /etc/modprobe.d/dirtyfrag.conf; rmmod esp4 esp6 rxrpc 2>/dev/null; echo 3 > /proc/sys/vm/drop_caches; true"
 ```
 
-The `drop_caches` step matters after testing because the page cache may already be polluted. Rebooting also clears it.
-
-After applying that, the exploit no longer landed.
+Flushing `drop_caches` (or rebooting) matters if you're testing on a box that may already have poisoned pages sitting in RAM. Once I applied the blacklist on my VM and re-ran the exploit, `xfrm` setup failed immediately and `/etc/passwd` stayed untouched:
 
 <figure className="my-8">
   <Image
@@ -270,81 +189,31 @@ After applying that, the exploit no longer landed.
     sizes="(min-width: 1024px) 620px, 100vw"
   />
   <figcaption className="mt-2 text-center text-sm text-muted">
-    After blocking the modules, the xfrm setup failed and the mutation did not land.
+    With `esp4`, `esp6`, and `rxrpc` blocked, `xfrm` setup failed and the page-cache write never landed.
   </figcaption>
 </figure>
 
-That is the result you want to see. The xfrm and ESP path could not be used, so the page cache mutation did not happen.
+Keep the operational tradeoff in mind before pushing that `modprobe.d` snippet across production servers: disabling `esp4` and `esp6` will break IPsec-based VPN tunnels, and disabling `rxrpc` affects AFS clients or other RxRPC-dependent services. On workstations, lab hosts, and general web or application servers that don't terminate IPsec on the host, the module block is an easy stopgap until you can reboot into a fixed kernel.
 
-Blocking `rxrpc` may look odd if the demo only used xfrm and ESP. The reason it is included is Dirty Frag: `rxrpc` is the second page cache write path tracked as `CVE-2026-43500`. Blocking `esp4` and `esp6` addresses the Copy Fail 2 path I tested. Blocking `rxrpc` covers the related Dirty Frag path as well.
+## Upstream Patches and Defender Takeaways
 
-## The Tradeoff
+Upstream Linux has fixes merged for both vulnerabilities:
 
-This mitigation is not free for everyone.
+- **[CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284) (`xfrm` / ESP):** fixed upstream in commit [`f4c50a4034e6`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4).
+- **[CVE-2026-43500](https://www.cve.org/CVERecord?id=CVE-2026-43500) (`RxRPC`):** fixed upstream in commit [`aa54b1d27fe0`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=aa54b1d27fe0c2b78e664a34fd0fdf7cd1960d71).
 
-Blocking `esp4` and `esp6` can break IPsec based VPNs. Blocking `rxrpc` can affect systems using AFS or other RxRPC dependent workloads.
+Because distro kernel versions backport fixes on their own schedules, check your distribution's security tracker for both CVE IDs rather than comparing major version numbers alone. Also double-check any hosts where your team previously mitigated the original Copy Fail ([CVE-2026-31431](https://www.cve.org/CVERecord?id=CVE-2026-31431)) by only blacklisting `algif_aead`, since that leaves both `esp4`/`esp6` and `rxrpc` open.
 
-For many desktops, lab machines, and small servers, that tradeoff may be acceptable. For environments that rely on IPsec or RxRPC, the real answer is a patched kernel and proper validation.
-
-The main point is that blacklisting `algif_aead` for the earlier Copy Fail issue does not protect against the Copy Fail 2 path I tested.
-
-## Patch Status
-
-Both CVEs now have upstream Linux fixes:
-
-- [CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284), the xfrm and ESP issue, was fixed upstream in [`f4c50a4034e6`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4).
-- [CVE-2026-43500](https://www.cve.org/CVERecord?id=CVE-2026-43500), the RxRPC issue, was fixed upstream in [`aa54b1d27fe0`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=aa54b1d27fe0c2b78e664a34fd0fdf7cd1960d71).
-
-That does not automatically mean your distribution kernel is fixed. Check your distro's security advisory or package changelog and update as soon as patched kernels are available.
-
-## Why This One Feels Worse
-
-What stood out to me was how quiet the exploit was.
-
-It did not crash the machine. It did not take dozens of tries. It did not need a visible race. When it worked, it changed what a system file looked like in memory and then let normal Linux authentication code do the rest.
-
-That is what makes this bug class dangerous.
-
-Security tooling often watches for noisy behavior, such as kernel crashes, repeated failed exploitation attempts, suspicious sudo activity, or obvious persistence. This did not look like that in my test. It was fast and clean.
-
-The important part is that `/etc/passwd` on disk was not rewritten in the normal way. The mutation lived in the page cache, which means traditional file integrity monitoring may miss the thing the authentication stack is actually reading.
-
-## What Defenders Should Check
-
-If you manage Linux systems, I would check three things immediately.
-
-1. Check whether your kernel includes the upstream fix for [CVE-2026-43284](https://www.cve.org/CVERecord?id=CVE-2026-43284), which covers the xfrm and ESP path I tested.
-2. Check whether your distribution has shipped guidance or patches for [CVE-2026-43500](https://www.cve.org/CVERecord?id=CVE-2026-43500), the related RxRPC issue covered by Dirty Frag.
-3. If you do not need IPsec or RxRPC, consider blocking the affected modules until your distribution ships a proper fix.
-
-The temporary mitigation I tested was:
-
-```bash
-sudo sh -c "printf 'install esp4 /bin/false\ninstall esp6 /bin/false\ninstall rxrpc /bin/false\n' > /etc/modprobe.d/dirtyfrag.conf; rmmod esp4 esp6 rxrpc 2>/dev/null; echo 3 > /proc/sys/vm/drop_caches; true"
-```
-
-If you depend on IPsec, do not blindly apply this in production without testing. You may break VPN connectivity.
-
-## Final Thoughts
-
-I went into this expecting another interesting kernel PoC. After testing it, I think it deserves attention.
-
-Copy Fail 2 is not only about one flashy demo. It is another example of the same broader problem: optimized kernel paths that accidentally bypass the safety rules normal file writes have to follow.
-
-Dirty Pipe showed the pattern. Copy Fail showed it again. Dirty Frag shows that the class is still alive.
-
-If your response to the earlier Copy Fail issue was only to block `algif_aead`, revisit that assumption. This one uses a different route.
-
-On my Ubuntu 24.04 VM, the public Copy Fail 2 PoC turned an ordinary local user into root. That is enough reason to patch, mitigate, and take this bug class seriously.
+From a detection standpoint, what stood out during testing was how little telemetry the exploit generated. There were no failed sudo prompts, no kernel oops messages in `dmesg`, and no disk write events against `/etc/passwd` for traditional file integrity monitors checking underlying storage blocks. Until a host is patched or has the vulnerable modules disabled, watching for unexpected `su` authentication to non-standard UID 0 account names or anomalous `xfrm` / `rxrpc` module loads is much more reliable than waiting for crash noise.
 
 ## References
 
-- [Copy Fail 2 PoC](https://github.com/0xdeadbeefnetwork/Copy_Fail2-Electric_Boogaloo)
+- [Copy Fail 2 PoC repository](https://github.com/0xdeadbeefnetwork/Copy_Fail2-Electric_Boogaloo)
 - [Dirty Frag official repository](https://github.com/V4bel/dirtyfrag)
 - [CVE-2026-43284 record](https://www.cve.org/CVERecord?id=CVE-2026-43284)
 - [CVE-2026-43500 record](https://www.cve.org/CVERecord?id=CVE-2026-43500)
-- [Upstream Linux xfrm fix](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4)
-- [Upstream Linux RxRPC fix](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=aa54b1d27fe0c2b78e664a34fd0fdf7cd1960d71)
-- [oss security disclosure](https://www.openwall.com/lists/oss-security/2026/05/07/8)
+- [Upstream Linux xfrm fix (`f4c50a4034e6`)](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4)
+- [Upstream Linux RxRPC fix (`aa54b1d27fe0`)](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=aa54b1d27fe0c2b78e664a34fd0fdf7cd1960d71)
+- [oss-security disclosure](https://www.openwall.com/lists/oss-security/2026/05/07/8)
 - [Dirty Pipe writeup](https://dirtypipe.cm4all.com/)
-- [NVD entry for Dirty Pipe CVE-2022-0847](https://nvd.nist.gov/vuln/detail/CVE-2022-0847)
+- [NVD entry for Dirty Pipe (CVE-2022-0847)](https://nvd.nist.gov/vuln/detail/CVE-2022-0847)

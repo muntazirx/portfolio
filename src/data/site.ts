@@ -57,26 +57,29 @@ export type EducationItem = {
   awardedByLocation?: string;
 };
 
-export const headline = "I poke at networks until they make sense to me.";
+export const headline =
+  "Hi, I'm Muntazir. I work in cybersecurity, with a focus on Active Directory, internal pentesting, and endpoint defense.";
 
-export const bioText = `${headline} Security notes, lab writeups and experiments by Muntazir Mehdi.`;
+export const bioText =
+  "Cybersecurity notes, lab writeups, and exploit tests by Muntazir Mehdi, focusing on Active Directory, internal pentesting, and endpoint defense.";
 
 export const siteMeta = {
   name: "Muntazir Mehdi",
-  role: "Security labs, notes and experiments",
-  shortRole: "Security labs and notes",
+  role: "Cybersecurity notes and lab writeups",
+  shortRole: "Security notes",
   location: "Al Khobar, Saudi Arabia",
-  tagline: "Trying, failing, learning, repeating.",
+  tagline:
+    "Notes on internal pentesting, Active Directory, and defensive security.",
   intro: headline,
   currently:
-    "Learning web exploitation, poking at Windows internals and slowly picking up German.",
+    "Working through HTB CWES, studying Windows internals, and learning German.",
   bio: bioText,
 };
 
 export const aboutParagraphs: string[] = [
-  "Getting a shell is rarely the interesting part for me. Most of my time goes into spinning up isolated VMs to trace public exploits, or breaking Active Directory labs to see what happens after the first foothold. Completing Dante, Zephyr, CPTS, and CRTO taught me how messy internal networks get once you start pivoting, and taking BTL1 on the defensive side made me pay a lot more attention to the noise I leave behind.",
-  "Right now I'm learning web exploitation on HTB CWES, digging into Windows internals whenever something catches my eye, and slowly learning German. I mostly write here to keep myself honest. Running a PoC and actually understanding it are two different things, and trying to explain it in a post is usually how I spot what I missed.",
-  "Outside security I flash custom ROMs onto my Android phone and fix whatever breaks after the reboot, or I sit down and read philosophy. So far I've read some Dostoevsky, Kafka, and Marcus Aurelius, and a few more of their books are still waiting on my shelf before I move on to Nietzsche.",
+  "Most of my lab time goes into Active Directory environments and isolated VMs, either practicing internal attack paths or testing public exploits to see how they behave. Going through Dante, Zephyr, CPTS, and CRTO gave me a lot of practice with pivoting and post-exploitation, and BTL1 helped me see what that same activity looks like from the defensive side.",
+  "Right now I'm working through HTB CWES for web exploitation, studying Windows internals, and slowly learning German. I use this site for lab reviews and technical writeups, mostly because trying to write down how something worked makes it obvious when I glossed over a detail.",
+  "Away from security, I like flashing custom ROMs on my phone and fixing whatever breaks afterward. I've also been reading Dostoevsky, Kafka, and Marcus Aurelius, and still have a few of their books on my shelf to finish before starting Nietzsche.",
 ];
 
 export const socialLinks: SocialLink[] = [
@@ -92,7 +95,8 @@ export const contactLinks: SocialLink[] = [
   { name: "GitHub", href: "https://github.com/muntazirx" },
 ];
 
-export const cvSummary = `${headline} Experience across Windows IT security administration, internal pentesting, Active Directory and defensive analysis, backed by CRTO, CPTS, BTL1 and eJPT.`;
+export const cvSummary =
+  "Cybersecurity practitioner with experience in Windows and Active Directory administration, endpoint hardening, vulnerability assessment, and internal penetration testing. Certified in CRTO, CPTS, BTL1, and eJPT.";
 
 export const certifications: CertificationItem[] = [
   {
@@ -100,7 +104,7 @@ export const certifications: CertificationItem[] = [
     shortName: "CRTO",
     issuer: "Zero Point Security",
     date: "Jul 2026",
-    note: "Adversary simulation in an Active Directory estate with Cobalt Strike, evasion and forest trusts.",
+    note: "Adversary simulation in an Active Directory environment using Cobalt Strike, host evasion, and forest trusts.",
     href: "https://certs.zeropointsecurity.co.uk/f4f0b60d-1f34-4830-94a9-6dfc308534db#acc.FAfpRLxN",
     logoSrc: "/logos/crto.png",
     logoAlt: "CRTO",
@@ -110,7 +114,7 @@ export const certifications: CertificationItem[] = [
     shortName: "CPTS",
     issuer: "Hack The Box",
     date: "Apr 2026",
-    note: "Practical network and web penetration testing exam with a full technical report.",
+    note: "Hands-on network and web penetration testing exam with a full technical report.",
     href: "https://www.credly.com/badges/b77c41bd-d54f-41af-ba0e-48692865e7ff/public_url",
     logoSrc: "/logos/cpts.png",
     logoAlt: "CPTS",
@@ -120,8 +124,8 @@ export const certifications: CertificationItem[] = [
     shortName: "BTL1",
     issuer: "Security Blue Team",
     date: "Sep 2025",
-    status: "95% on second try",
-    note: "24 hour practical defensive exam covering Splunk, Autopsy, Wireshark and incident response.",
+    status: "95%, second attempt",
+    note: "24-hour practical incident response exam using Splunk, Autopsy, and Wireshark.",
     href: "https://www.credly.com/badges/fbfa4599-ebcd-467a-aa16-fac609d322a4",
     logoSrc: "/logos/btl1.png",
     logoAlt: "BTL1",
@@ -131,7 +135,7 @@ export const certifications: CertificationItem[] = [
     shortName: "eJPT",
     issuer: "INE / eLearnSecurity",
     date: "May 2024",
-    note: "My first practical pentesting exam covering enumeration, exploitation and pivoting basics.",
+    note: "Practical pentesting exam covering enumeration, web flaws, exploitation, and basic pivoting.",
     href: "https://certs.ine.com/1be389d0-2d14-44bd-bbb5-feac61489abc",
     logoSrc: "/logos/ejpt.png",
     logoAlt: "eJPT",
@@ -154,11 +158,11 @@ export const experiences: ExperienceItem[] = [
     start: "Jun 2025",
     end: "Jun 2026",
     summary:
-      "I ran IT and endpoint security for a small office. The team was small enough that I owned most of it end to end, which is how I properly learned the defensive and operational side.",
+      "I handled day-to-day IT and endpoint security for the office, covering Active Directory, Windows patching, user access, and antivirus alerts. Because it was a small team, I managed most of it start to finish.",
     bullets: [
-      "Managed corporate Windows endpoints, Active Directory, OS patching and antivirus alert monitoring.",
-      "Hardened systems to reduce attack surface and handled software deployments and network issues.",
-      "Owned the full account lifecycle from onboarding and access changes to offboarding.",
+      "Administered corporate Windows endpoints, Active Directory, OS patching, and antivirus alert triage.",
+      "Hardened workstations, handled software deployments, and resolved endpoint and network connectivity issues.",
+      "Managed user accounts and permissions across onboarding, role changes, and offboarding.",
     ],
     skills: [
       "Active Directory",
@@ -173,11 +177,11 @@ export const experiences: ExperienceItem[] = [
     start: "Jan 2024",
     end: "Apr 2024",
     summary:
-      "I ran vulnerability assessments and internal pentests against university lab systems and web apps, then wrote remediation reports for the IT team.",
+      "I ran vulnerability assessments and internal pentests against university lab networks and web applications, then wrote up reproduction steps and fixes for the IT team.",
     bullets: [
-      "Enumerated university lab infrastructure with Nmap, Nessus and manual checks to find misconfigurations and privilege escalation paths.",
-      "Tested web applications against OWASP Top 10 flaws with Burp Suite.",
-      "Wrote reports with risk ratings, reproduction steps and fixes for IT staff and faculty.",
+      "Tested university lab infrastructure with Nmap, Nessus, and manual enumeration to find misconfigurations and privilege escalation paths.",
+      "Assessed internal web applications for OWASP Top 10 flaws using Burp Suite.",
+      "Wrote technical reports with risk ratings, reproduction steps, and remediation fixes for IT staff and faculty.",
     ],
     skills: ["VAPT", "OWASP Top 10", "Burp Suite", "Nessus", "Nmap"],
   },
@@ -187,10 +191,10 @@ export const experiences: ExperienceItem[] = [
     start: "Sep 2023",
     end: "Jan 2024",
     summary:
-      "It looks basic on paper, but imaging and hardening lab machines and fixing everyday issues for students and staff is where I learned how enterprise IT actually holds together.",
+      "I imaged and hardened lab workstations, fixed everyday hardware and network issues for students and staff, and wrote internal setup guides for the knowledge base.",
     bullets: [
-      "Imaged and hardened lab workstations to a consistent security baseline.",
-      "Resolved hardware, software and network tickets and wrote repeatable guides for the internal knowledge base.",
+      "Imaged and hardened lab workstations against a standard security baseline.",
+      "Resolved hardware, software, and network tickets and wrote troubleshooting guides for the internal knowledge base.",
     ],
     skills: [
       "Security baselines",
@@ -206,7 +210,7 @@ export const labs: LabItem[] = [
     name: "HTB Dante Pro Lab",
     platform: "Hack The Box Pro Labs",
     status: "Completed",
-    note: "My first Pro Lab. Big and messy across multiple subnets, and it taught me quickly that three pivots deep you lose track fast without clean notes. It forced me to get comfortable with pivoting, web exploitation and credential reuse across hosts.",
+    note: "Multi-subnet internal network lab mixing Linux and Windows hosts. Heavy on Ligolo-ng pivoting, web footholds, and tracking reused credentials once you're several hops deep.",
     tags: ["Pivoting", "Web exploitation", "Credential reuse"],
     href: "https://www.hackthebox.com/achievement/prolabs/1843606/8",
     linkLabel: "Certificate",
@@ -215,7 +219,7 @@ export const labs: LabItem[] = [
     name: "HTB Zephyr Pro Lab",
     platform: "Hack The Box Pro Labs",
     status: "Completed",
-    note: "Pure Active Directory from start to finish. This is where Kerberoasting, ACL abuse, lateral movement and forest trusts stopped being textbook notes and started making real sense in a live network.",
+    note: "End-to-end Active Directory lab spanning multiple domains. Focused on Kerberoasting, ACL abuse, lateral movement, and attacking trust relationships across forests.",
     tags: ["Active Directory", "Kerberoasting", "ACL abuse", "Forest trusts"],
     href: "https://www.hackthebox.com/achievement/prolabs/1843606/17",
     linkLabel: "Certificate",
@@ -224,8 +228,8 @@ export const labs: LabItem[] = [
     name: "Copy Fail 2 (CVE-2026-43284)",
     platform: "Ubuntu 24.04 VM",
     status: "Tested",
-    note: "I spun up a fresh Ubuntu 24.04 live server VM and ran the public Copy Fail 2 proof of concept. It gave me a root shell without a password by altering the in memory page cache through xfrm and ESP, then I tested what actually mitigated it.",
-    tags: ["Linux kernel", "Page cache", "xfrm and ESP"],
+    note: "Tested the public Copy Fail 2 local privilege escalation PoC on an Ubuntu 24.04 VM (kernel 6.8.0-111-generic). Traced how the xfrm/ESP page-cache write modifies /etc/passwd in memory to get root, and verified the module blacklist mitigation.",
+    tags: ["Linux kernel", "Page cache", "xfrm / ESP"],
     href: "/blog/copy-fail-2-dirty-frag-root-ubuntu",
     linkLabel: "Writeup",
   },

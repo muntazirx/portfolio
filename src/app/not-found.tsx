@@ -9,7 +9,7 @@ export default function NotFound() {
         Page not found
       </h1>
       <p className="mt-2.5 text-sm text-muted max-w-md leading-relaxed">
-        The page you requested does not exist or has moved elsewhere.
+        This page doesn&apos;t exist or has moved.
       </p>
       <div className="mt-7">
         <Link
@@ -17,7 +17,7 @@ export default function NotFound() {
           className="unstyled inline-flex items-center gap-1.5 text-sm text-heading hover:text-accent transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Return to index</span>
+          <span>Back home</span>
         </Link>
       </div>
     </div>
