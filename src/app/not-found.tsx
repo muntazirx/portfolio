@@ -3,15 +3,15 @@ import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="max-w-[700px] mx-auto px-5 sm:px-6 pt-24 pb-20">
+    <div className="page">
       <div className="mono text-xs text-muted">404</div>
       <h1 className="mt-2 text-xl sm:text-2xl font-medium text-heading tracking-[-0.025em]">
         Page not found
       </h1>
-      <p className="mt-2.5 text-sm text-muted max-w-md leading-relaxed">
+      <p className="mt-2 text-sm text-muted max-w-md leading-relaxed">
         This page doesn&apos;t exist or has moved.
       </p>
-      <div className="mt-7">
+      <div className="mt-6">
         <Link
           href="/"
           className="unstyled inline-flex items-center gap-1.5 text-sm text-heading hover:text-accent transition-colors"

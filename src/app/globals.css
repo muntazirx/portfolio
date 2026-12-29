@@ -1,312 +1,457 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. See DESIGN.md for the rules behind these values.
+ * Only reference these variables (or the Tailwind names mapped below);
+ * avoid one-off hex values, rgba borders, or arbitrary radii in components.
+ */
 :root {
   color-scheme: dark;
-  /* Warm carbon-obsidian editorial palette */
+
+  /* Color */
   --background: #0c0d0e;
   --surface: #131517;
   --surface-raised: #181b1e;
-  --surface-hover: rgba(255, 255, 255, 0.028);
   --heading: #ededec;
   --foreground: #a5aab2;
   --muted: #7e8590;
   --accent: #68c7a3;
-  --accent-dim: #3d7d65;
-  --accent-warm: #d9a55b;
-  --border: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Lines. One weight (1px), three strengths. */
+  --border: rgba(255, 255, 255, 0.075); /* dividers, containers */
+  --border-strong: rgba(255, 255, 255, 0.14); /* controls: buttons, keys, dialog */
+  --border-hover: rgba(255, 255, 255, 0.26); /* hover state for controls */
+  --link-underline: rgba(255, 255, 255, 0.2);
+
+  /* Radius. sm for small controls and inline elements, md for containers. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Layout */
+  --page-width: 700px;
+  --section-space: 3rem; /* space above and below every section divider */
+  --label-col: 10rem; /* left label column in two-column rows */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
-  --color-accent-secondary: var(--accent-warm);
   --color-heading: var(--heading);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-hover: var(--border-hover);
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --font-sans: var(--font-geist);
-  --font-serif: var(--font-newsreader);
   --font-mono: var(--font-jetbrains);
 }
 
-html,
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
-
-body {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
-    Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-::selection {
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
-  color: var(--heading);
-}
-
-h1,
-h2,
-h3,
-h4 {
-  color: var(--heading);
-  letter-spacing: -0.02em;
-}
-
-a {
-  color: inherit;
-}
-
-a[href]:not(.unstyled) {
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.18);
-  text-underline-offset: 4px;
-  transition:
-    color 150ms ease,
-    text-decoration-color 150ms ease;
-}
-
-a[href]:not(.unstyled):hover {
-  color: var(--heading);
-  text-decoration-color: var(--accent);
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-[tabindex]:focus-visible {
-  outline: 1.5px solid color-mix(in oklab, var(--accent) 75%, transparent);
-  outline-offset: 3px;
-  border-radius: 3px;
-}
-
-/* Editorial serif accent */
-.serif-italic {
-  font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-}
-
-/* Technical monospace with tabular numerals */
-.mono {
-  font-family: var(--font-mono), ui-monospace, "JetBrains Mono", "SF Mono",
-    Menlo, Consolas, monospace;
-  font-feature-settings: "zero", "ss01";
-  font-variant-numeric: tabular-nums;
-}
-
-/* Tactile keycap badge */
-.kbd-key {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.35rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
-  line-height: 1;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-/* Editorial section label */
-.section-label {
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--heading);
-  letter-spacing: -0.01em;
-}
-
-/* Hairline leader connecting index title and right-aligned metadata */
-.leader-line {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-  transition: background-color 160ms ease;
-}
-
-/* Signature sibling-dimming index list (paco.me / emilkowal.ski craft) */
-@media (hover: hover) {
-  .index-list:hover .index-item {
-    opacity: 0.44;
+@layer base {
+  html,
+  body {
+    background: var(--background);
+    color: var(--foreground);
   }
 
-  .index-list .index-item {
-    transition: opacity 170ms ease;
+  body {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
+      Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  .index-list .index-item:hover,
-  .index-list .index-item:focus-within {
-    opacity: 1;
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
+    color: var(--heading);
   }
 
-  .index-list .index-item:hover .leader-line,
-  .index-list .index-item:focus-within .leader-line {
-    background: var(--border-strong);
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--heading);
+    letter-spacing: -0.02em;
   }
-}
 
-/* Subtle tag pill (retained for CV / optional chips) */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  line-height: 1;
-  padding: 0.32rem 0.52rem;
-  border-radius: 4px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-/* Screen reader only */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:focus-within {
-    scroll-behavior: smooth;
+  a {
+    color: inherit;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .index-list .index-item,
-  .leader-line,
+  /* Links inside running text are underlined so they look clickable. */
   a[href]:not(.unstyled) {
-    transition: none;
+    text-decoration: underline;
+    text-decoration-color: var(--link-underline);
+    text-underline-offset: 4px;
+    transition:
+      color 150ms ease,
+      text-decoration-color 150ms ease;
+  }
+
+  a[href]:not(.unstyled):hover {
+    color: var(--heading);
+    text-decoration-color: var(--accent);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 1.5px solid color-mix(in oklab, var(--accent) 75%, transparent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
   }
 }
 
-/* Long-form blog article typography */
-.prose-blog {
-  color: var(--foreground);
-  line-height: 1.82;
-  font-size: 0.98rem;
-}
-.prose-blog p {
-  margin: 0.95rem 0;
-}
-.prose-blog h2,
-.prose-blog h3 {
-  color: var(--heading);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  margin-top: 2.6rem;
-  margin-bottom: 0.65rem;
-  scroll-margin-top: 5rem;
-}
-.prose-blog h2 {
-  font-size: 1.25rem;
-}
-.prose-blog h3 {
-  font-size: 1.06rem;
-}
-.prose-blog strong {
-  color: var(--heading);
-  font-weight: 500;
-}
-.prose-blog ul,
-.prose-blog ol {
-  margin: 1rem 0;
-  padding-left: 1.25rem;
-}
-.prose-blog ul {
-  list-style: disc;
-}
-.prose-blog ol {
-  list-style: decimal;
-}
-.prose-blog li {
-  margin: 0.4rem 0;
-}
-.prose-blog li::marker {
-  color: var(--muted);
-}
-.prose-blog a {
-  color: var(--heading);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(255, 255, 255, 0.22);
-}
-.prose-blog a:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
-}
-.prose-blog blockquote {
-  border-left: 2px solid var(--border-strong);
-  padding-left: 1rem;
-  color: var(--muted);
-  font-style: italic;
-  margin: 1.25rem 0;
-}
-.prose-blog hr {
-  border-color: var(--border);
-}
-.prose-blog code:not(pre code) {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.84em;
-  padding: 0.14rem 0.38rem;
-  border-radius: 4px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--heading);
-}
-.prose-blog pre {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1rem;
-  overflow-x: auto;
-  margin: 1rem 0;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-.prose-blog .code-block pre {
-  border: 0;
-  border-radius: 0;
-  margin: 0;
+@layer components {
+  /* ---------- Layout ---------- */
+
+  /* Standard page column. Widen with a max-w-* utility (blog posts). */
+  .page {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: 3rem 1.25rem 4rem;
+  }
+
+  /* Same width and gutters as .page, without vertical padding.
+     Used by the masthead and footer so their edges line up with content. */
+  .page-row {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .page {
+      padding: 4rem 1.5rem 4rem;
+    }
+    .page-row {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* Page intro block, closed by a divider. */
+  .page-header {
+    padding-bottom: var(--section-space);
+    margin-bottom: var(--section-space);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Sections are separated by a single divider with equal space on both sides. */
+  .section {
+    padding-block: var(--section-space);
+  }
+  .section:first-child,
+  .page-header + .section {
+    padding-top: 0;
+  }
+  .section:last-child {
+    padding-bottom: 0;
+  }
+  .section + .section {
+    border-top: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ---------- Type roles ---------- */
+
+  /* Section title: sentence case, heading color. */
+  .section-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--heading);
+    letter-spacing: -0.01em;
+  }
+
+  /* Small uppercase label for UI chrome: "Contents", "Next", menu groups. */
+  .eyebrow {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  /* Monospace with tabular numerals, for dates and other data. */
+  .mono {
+    font-family: var(--font-mono), ui-monospace, "JetBrains Mono", "SF Mono",
+      Menlo, Consolas, monospace;
+    font-feature-settings: "zero", "ss01";
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Controls ---------- */
+
+  /* Bordered button. Reserved for the primary action on a page. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--heading);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    transition: border-color 150ms ease;
+  }
+  .btn:hover {
+    border-color: var(--border-hover);
+  }
+
+  /* Keyboard key. Shows a shortcut; never the only label on a control. */
+  .kbd-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.68rem;
+    line-height: 1;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* ---------- Lists ---------- */
+
+  /* Hairline that ties a row title to its right-aligned metadata. */
+  .leader-line {
+    flex: 1;
+    min-width: 1.5rem;
+    height: 1px;
+    background: var(--border);
+    transition: background-color 160ms ease;
+  }
+
+  /* ---------- Containers ---------- */
+
+  .panel {
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .callout {
+    padding: 1rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--accent) 7%, transparent);
+  }
+
+  .code-block {
+    margin-block: 1.25rem;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  /* Header padding matches the pre padding so the label and code share a left edge. */
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CV bullet */
+  .cv-bullet::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--muted);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.85em;
+    line-height: 1.65;
+  }
 }
 
-/* Panel used by blog figures */
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+@layer components {
+  /* Row lists: when one row is hovered, the others fade so the target is clear.
+     Only use on lists where each row is a single link. */
+  @media (hover: hover) {
+    .index-list:hover .index-item {
+      opacity: 0.5;
+    }
+
+    .index-list .index-item {
+      transition: opacity 170ms ease;
+    }
+
+    .index-list .index-item:hover,
+    .index-list .index-item:focus-within {
+      opacity: 1;
+    }
+
+    .index-list .index-item:hover .leader-line,
+    .index-list .index-item:focus-within .leader-line {
+      background: var(--border-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:focus-within {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .index-list .index-item,
+    .leader-line,
+    a[href]:not(.unstyled) {
+      transition: none;
+    }
+  }
+
+  /* ---------- Long-form article ---------- */
+
+  .prose-blog {
+    color: var(--foreground);
+    line-height: 1.82;
+    font-size: 0.98rem;
+  }
+  .prose-blog > :first-child {
+    margin-top: 0;
+  }
+  .prose-blog p {
+    margin: 1rem 0;
+  }
+  .prose-blog h2,
+  .prose-blog h3 {
+    color: var(--heading);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    scroll-margin-top: 5rem;
+  }
+  .prose-blog h2 {
+    font-size: 1.25rem;
+  }
+  .prose-blog h3 {
+    font-size: 1.06rem;
+    margin-top: 2rem;
+  }
+  .prose-blog strong {
+    color: var(--heading);
+    font-weight: 500;
+  }
+  .prose-blog ul,
+  .prose-blog ol {
+    margin: 1.25rem 0;
+    padding-left: 1.25rem;
+  }
+  .prose-blog ul {
+    list-style: disc;
+  }
+  .prose-blog ol {
+    list-style: decimal;
+  }
+  .prose-blog li {
+    margin: 0.5rem 0;
+  }
+  .prose-blog li::marker {
+    color: var(--muted);
+  }
+  .prose-blog a {
+    color: var(--heading);
+  }
+  .prose-blog a:hover {
+    color: var(--accent);
+  }
+  .prose-blog blockquote {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 1rem;
+    color: var(--muted);
+    font-style: italic;
+    margin: 1.25rem 0;
+  }
+  .prose-blog hr {
+    margin: 2.5rem 0;
+    border-color: var(--border);
+  }
+  .prose-blog code:not(pre code) {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.84em;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--heading);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .prose-blog pre {
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .prose-blog .code-block pre {
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* Media: every image gets the same frame, every figure the same spacing. */
+  .prose-blog figure,
+  .prose-blog .figure {
+    margin: 2rem 0;
+  }
+  /* rehype-pretty-code wraps code blocks in a figure; .code-block owns that margin. */
+  .prose-blog figure[data-rehype-pretty-code-figure] {
+    margin: 0;
+  }
+  .prose-blog img {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .prose-blog figcaption {
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .prose-blog .callout {
+    margin: 1.5rem 0;
+  }
+  .prose-blog .callout code {
+    font-size: 0.8em;
+  }
 }
 
-/* CV bullet */
-.cv-bullet::before {
-  content: "·";
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: var(--muted);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.85em;
-  line-height: 1.65;
-}
-
-/* Print rules for /cv */
+/* ---------- Print rules for /cv ---------- */
 @media print {
   :root {
     color-scheme: light;
@@ -316,9 +461,9 @@ input:focus-visible,
     --heading: #0f172a;
     --muted: #6b7280;
     --accent: #0f766e;
-    --accent-warm: #b45309;
     --border: rgba(15, 23, 42, 0.12);
     --border-strong: rgba(15, 23, 42, 0.22);
+    --section-space: 1.25rem;
   }
   html,
   body {

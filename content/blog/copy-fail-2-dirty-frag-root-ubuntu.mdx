@@ -8,22 +8,20 @@ description: "Testing the public Copy Fail 2 (CVE-2026-43284) PoC on an Ubuntu 2
 keywords: ["Dirty Frag", "Copy Fail 2", "CVE-2026-43284", "CVE-2026-43500", "Linux kernel", "Ubuntu 24.04", "local privilege escalation", "page cache", "xfrm", "ESP", "RxRPC", "Dirty Pipe"]
 ---
 
-I spun up a fresh Ubuntu 24.04 live server VM (`6.8.0-111-generic`) to test the public Copy Fail 2 local privilege escalation proof of concept. It worked cleanly on the first run: without needing a sudo password, winning a noisy race, or crashing the kernel, it overwrote `/etc/passwd` inside the Linux page cache, popped a root shell, and restored the cached line afterward while leaving the file on disk untouched.
+I spun up a fresh Ubuntu 24.04 live server VM (`6.8.0-111-generic`) to test the public Copy Fail 2 local privilege escalation proof of concept. It worked on the first try: with no sudo password and no kernel crash, it overwrote `/etc/passwd` in the Linux page cache, spawned a root shell, and restored the cached line afterward without touching the file on disk.
 
 This writeup covers my VM test of the `xfrm` and ESP path used by Copy Fail 2, how the page-cache write turns an unprivileged account into `uid=0`, and how I verified the temporary module blacklist mitigation.
 
-<figure className="my-8">
+<figure>
   <Image
     src="/blog/dirty-frag/copyfail2-banner.jpg"
     alt="Copy Fail 2 explained banner for Ubuntu 24.04 privilege escalation testing"
     width={1024}
     height={540}
-    className="mx-auto h-auto w-full rounded border border-foreground/10"
-    sizes="(min-width: 1024px) 760px, 100vw"
+    className="mx-auto h-auto w-full"
+    sizes="(min-width: 1024px) 680px, 100vw"
   />
-  <figcaption className="mt-2 text-center text-sm text-muted">
-    Copy Fail 2, tested on Ubuntu 24.04.
-  </figcaption>
+  <figcaption>Copy Fail 2, tested on Ubuntu 24.04.</figcaption>
 </figure>
 
 ## Copy Fail, Copy Fail 2, and Dirty Frag
@@ -71,7 +69,7 @@ When Linux reads a file like `/etc/passwd` from disk, it keeps those pages cache
 
 If a kernel bug lets a local user write into page-cache-backed memory anyway, userland binaries such as `su`, `login`, and PAM modules will read the attacker-modified bytes straight out of RAM even though the underlying file on disk hasn't been touched. That's the same general bug class [Dirty Pipe (CVE-2022-0847)](https://nvd.nist.gov/vuln/detail/CVE-2022-0847) made famous in 2022, and it keeps resurfacing whenever optimized zero-copy paths mishandle page ownership or writability flags.
 
-In Copy Fail 2, the vulnerable fast path lives in `xfrm` (the Linux kernel's IPsec transformation framework) and ESP (Encapsulating Security Payload, which handles encrypted IPsec packet payloads). Rather than copying packet buffers byte for byte, zero-copy paths shuffle page references around for throughput. Mishandling page write safety across that path gives a local user a controlled write primitive into cached file pages.
+In Copy Fail 2, the vulnerable fast path lives in `xfrm` (the Linux kernel's IPsec transformation framework) and ESP (Encapsulating Security Payload, which handles encrypted IPsec packet payloads). Instead of copying packet buffers byte for byte, zero-copy paths pass page references around directly. Mishandling page flags or ownership checks along that path lets a local user overwrite cached file pages.
 
 ## Why Dirty Frag Pairs xfrm With RxRPC
 
@@ -99,16 +97,16 @@ su - sick
 
 PAM read the poisoned `/etc/passwd` page from memory, saw `sick` with UID 0 and no password, and spawned a root login shell.
 
-<figure className="my-8">
+<figure>
   <Image
     src="/blog/dirty-frag/run-output.webp"
     alt="Copy Fail 2 run output showing the injected sick user and root id result"
     width={828}
     height={166}
-    className="mx-auto h-auto w-full rounded border border-foreground/10"
-    sizes="(min-width: 1024px) 760px, 100vw"
+    className="mx-auto h-auto w-full"
+    sizes="(min-width: 1024px) 680px, 100vw"
   />
-  <figcaption className="mt-2 text-center text-sm text-muted">
+  <figcaption>
     The PoC verified the page-cache mutation and switched to the injected UID 0 account.
   </figcaption>
 </figure>
@@ -117,33 +115,33 @@ PAM read the poisoned `/etc/passwd` page from memory, saw `sick` with UID 0 and 
 
 From the new shell, I verified `id` and inspected `/etc/passwd`, where the injected `sick` entry was visible to any process reading the file:
 
-<figure className="my-8">
+<figure>
   <Image
     src="/blog/dirty-frag/passwd-sick-user.webp"
     alt="Terminal showing whoami as root and the injected sick user in /etc/passwd"
     width={739}
     height={211}
-    className="mx-auto h-auto w-full rounded border border-foreground/10"
-    sizes="(min-width: 1024px) 760px, 100vw"
+    className="mx-auto h-auto w-full"
+    sizes="(min-width: 1024px) 680px, 100vw"
   />
-  <figcaption className="mt-2 text-center text-sm text-muted">
-    `/etc/passwd` showing the injected `sick` account at UID 0.
+  <figcaption>
+    <code>/etc/passwd</code> showing the injected <code>sick</code> account at UID 0.
   </figcaption>
 </figure>
 
 Dumping `/etc/shadow` confirmed this was real host root rather than a mapped root UID inside an isolated user namespace:
 
-<figure className="my-8">
+<figure>
   <Image
     src="/blog/dirty-frag/shadow-uname-proof.png"
     alt="Terminal showing /etc/shadow output and kernel version 6.8.0-111-generic"
     width={427}
     height={179}
-    className="mx-auto h-auto w-full max-w-[620px] rounded border border-foreground/10"
-    sizes="(min-width: 1024px) 620px, 100vw"
+    className="mx-auto h-auto w-full max-w-[520px]"
+    sizes="(min-width: 1024px) 520px, 100vw"
   />
-  <figcaption className="mt-2 text-center text-sm text-muted">
-    Reading `/etc/shadow` and confirming kernel `6.8.0-111-generic` from the root shell.
+  <figcaption>
+    Reading <code>/etc/shadow</code> and confirming kernel <code>6.8.0-111-generic</code> from the root shell.
   </figcaption>
 </figure>
 
@@ -155,17 +153,17 @@ After exiting the root shell, I tested the PoC's cleanup flag:
 
 That wrote the original `fwupd-refresh` bytes back into the cached page and deleted its temporary state file.
 
-<figure className="my-8">
+<figure>
   <Image
     src="/blog/dirty-frag/cleanup.webp"
     alt="Terminal showing Copy Fail 2 cleanup restoring the fwupd-refresh line"
     width={695}
     height={133}
-    className="mx-auto h-auto w-full rounded border border-foreground/10"
-    sizes="(min-width: 1024px) 760px, 100vw"
+    className="mx-auto h-auto w-full"
+    sizes="(min-width: 1024px) 680px, 100vw"
   />
-  <figcaption className="mt-2 text-center text-sm text-muted">
-    Cleanup restoring the original `fwupd-refresh` entry in `/etc/passwd`.
+  <figcaption>
+    Cleanup restoring the original <code>fwupd-refresh</code> entry in <code>/etc/passwd</code>.
   </figcaption>
 </figure>
 
@@ -179,17 +177,17 @@ sudo sh -c "printf 'install esp4 /bin/false\ninstall esp6 /bin/false\ninstall rx
 
 Flushing `drop_caches` (or rebooting) matters if you're testing on a box that may already have poisoned pages sitting in RAM. Once I applied the blacklist on my VM and re-ran the exploit, `xfrm` setup failed immediately and `/etc/passwd` stayed untouched:
 
-<figure className="my-8">
+<figure>
   <Image
     src="/blog/dirty-frag/mitigation-failed.png"
     alt="Terminal showing xfrm install failed and mutation did not land after mitigation"
     width={501}
     height={168}
-    className="mx-auto h-auto w-full max-w-[620px] rounded border border-foreground/10"
-    sizes="(min-width: 1024px) 620px, 100vw"
+    className="mx-auto h-auto w-full max-w-[520px]"
+    sizes="(min-width: 1024px) 520px, 100vw"
   />
-  <figcaption className="mt-2 text-center text-sm text-muted">
-    With `esp4`, `esp6`, and `rxrpc` blocked, `xfrm` setup failed and the page-cache write never landed.
+  <figcaption>
+    With <code>esp4</code>, <code>esp6</code>, and <code>rxrpc</code> blocked, <code>xfrm</code> setup failed and the page-cache write never landed.
   </figcaption>
 </figure>
 
@@ -204,7 +202,7 @@ Upstream Linux has fixes merged for both vulnerabilities:
 
 Because distro kernel versions backport fixes on their own schedules, check your distribution's security tracker for both CVE IDs rather than comparing major version numbers alone. Also double-check any hosts where your team previously mitigated the original Copy Fail ([CVE-2026-31431](https://www.cve.org/CVERecord?id=CVE-2026-31431)) by only blacklisting `algif_aead`, since that leaves both `esp4`/`esp6` and `rxrpc` open.
 
-From a detection standpoint, what stood out during testing was how little telemetry the exploit generated. There were no failed sudo prompts, no kernel oops messages in `dmesg`, and no disk write events against `/etc/passwd` for traditional file integrity monitors checking underlying storage blocks. Until a host is patched or has the vulnerable modules disabled, watching for unexpected `su` authentication to non-standard UID 0 account names or anomalous `xfrm` / `rxrpc` module loads is much more reliable than waiting for crash noise.
+Testing it also showed why page-cache bugs are awkward to catch. Nothing opens `/etc/passwd` for writing, there are no failed sudo prompts, and `dmesg` stays quiet. Once `--clean` restores the cached line, a periodic file-hash scan sees an untouched file too. Until a host is patched or the modules are blocked, watching for `su` logins to unexpected UID 0 accounts or unusual `xfrm` and `rxrpc` module loads is more reliable than waiting on file-write alerts.
 
 ## References
 

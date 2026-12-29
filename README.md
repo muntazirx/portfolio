@@ -2,7 +2,7 @@
 
 Personal portfolio. Muntazir Mehdi, cybersecurity.
 
-Built with Next.js 15, TypeScript, and Tailwind v4. Dark, minimal, terminal-adjacent.
+Built with Next.js 16, TypeScript, and Tailwind v4.
 
 ## Structure
 
@@ -20,7 +20,8 @@ Built with Next.js 15, TypeScript, and Tailwind v4. Dark, minimal, terminal-adja
 │   ├── components/               UI components
 │   ├── data/site.ts              Single source of truth: bio, experience,
 │   │                             certifications, labs, roadmap, skills, education
-│   └── lib/mdx.ts                MDX compilation
+│   └── lib/                      MDX compilation and date/time formatting
+├── DESIGN.md                     Design tokens, layout rhythm, and copy rules
 └── README.md
 ```
 
@@ -40,7 +41,7 @@ homepage and the `/cv` view together so they never drift.
 
 - **Bio, experience, focus areas, labs, roadmap, certifications, skills, education** — `src/data/site.ts`
 - **Blog posts** — `content/blog/*.mdx` with frontmatter (`title`, `year`, `readingTime`, `description`, `imageSrc`, `keywords`)
-- **Downloadable PDF CV** — drop the file at `public/Muntazir-Mehdi-CV.pdf`. Linked from the `download.pdf` button on `/cv`
+- **Downloadable PDF CV** — place the file at `public/Muntazir_Mehdi_CV.pdf`. Linked from the `Download PDF` button on `/cv`
 
 ## Analytics
 
@@ -61,7 +62,7 @@ To enable:
 
 4. Rebuild and deploy. Stats live at `https://<code>.goatcounter.com`.
 
-A subtle `views` chip appears under each blog post's title once views start coming in. Leave `goatcounterCode` blank to disable analytics entirely.
+View counts appear inline in each blog post's metadata line once views start coming in. Leave `goatcounterCode` blank to disable analytics entirely.
 
 ## Deploy
 

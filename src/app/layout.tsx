@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import Analytics from "@/components/Analytics";
 import { contactEmail, siteMeta, socialLinks } from "@/data/site";
@@ -9,13 +9,6 @@ import "./globals.css";
 const geist = Geist({
   variable: "--font-geist",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -92,7 +85,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className="bg-background" suppressHydrationWarning={true}>
       <body
-        className={`${geist.variable} ${newsreader.variable} ${jetbrainsMono.variable} antialiased`}
+        className={`${geist.variable} ${jetbrainsMono.variable} antialiased`}
       >
         <script
           type="application/ld+json"
@@ -100,7 +93,7 @@ export default async function RootLayout({
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-3 focus:py-1.5 focus:bg-surface focus:text-heading focus:border focus:border-[var(--border-strong)] rounded z-50 mono text-xs"
+          className="unstyled sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-3 focus:py-1.5 focus:bg-surface focus:text-heading focus:border focus:border-border-strong rounded-sm z-50 mono text-xs"
         >
           Skip to content
         </a>

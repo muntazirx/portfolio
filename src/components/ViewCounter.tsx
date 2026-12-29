@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye } from "lucide-react";
 import { analytics } from "@/data/site";
 
 type Props = {
   slug: string;
 };
 
+/** Appends " · N views" to the post metadata line when GoatCounter is enabled. */
 export default function ViewCounter({ slug }: Props) {
   const [count, setCount] = useState<string | null>(null);
 
@@ -27,7 +27,7 @@ export default function ViewCounter({ slug }: Props) {
         if (data?.count) setCount(data.count);
       })
       .catch(() => {
-        // Silently ignore: site may be unreachable or public stats disabled.
+        // Ignore: the counter is optional and public stats may be disabled.
       });
 
     return () => controller.abort();
@@ -35,13 +35,5 @@ export default function ViewCounter({ slug }: Props) {
 
   if (!count) return null;
 
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded border border-foreground/15 px-2 py-1"
-      title={`${count} views`}
-    >
-      <Eye className="h-3 w-3" aria-hidden="true" />
-      <span>{count} views</span>
-    </span>
-  );
+  return <span> · {count} views</span>;
 }

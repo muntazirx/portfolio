@@ -103,7 +103,8 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
             rehypePrettyCode,
             {
               theme: "github-dark",
-              keepBackground: true,
+              // Use the site surface color so the code area matches its header bar.
+              keepBackground: false,
             },
           ],
         ],

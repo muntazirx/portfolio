@@ -58,26 +58,23 @@ export type EducationItem = {
 };
 
 export const headline =
-  "Hi, I'm Muntazir. I work in cybersecurity, with a focus on Active Directory, internal pentesting, and endpoint defense.";
+  "Hi, I'm Muntazir. I work in cybersecurity, mostly on Active Directory, internal pentesting, and endpoint security.";
 
 export const bioText =
-  "Cybersecurity notes, lab writeups, and exploit tests by Muntazir Mehdi, focusing on Active Directory, internal pentesting, and endpoint defense.";
+  "Cybersecurity notes, lab writeups, and exploit tests by Muntazir Mehdi, covering Active Directory, internal pentesting, and endpoint security.";
 
 export const siteMeta = {
   name: "Muntazir Mehdi",
   role: "Cybersecurity notes and lab writeups",
-  shortRole: "Security notes",
   location: "Al Khobar, Saudi Arabia",
   tagline:
     "Notes on internal pentesting, Active Directory, and defensive security.",
   intro: headline,
-  currently:
-    "Working through HTB CWES, studying Windows internals, and learning German.",
   bio: bioText,
 };
 
 export const aboutParagraphs: string[] = [
-  "Most of my lab time goes into Active Directory environments and isolated VMs, either practicing internal attack paths or testing public exploits to see how they behave. Going through Dante, Zephyr, CPTS, and CRTO gave me a lot of practice with pivoting and post-exploitation, and BTL1 helped me see what that same activity looks like from the defensive side.",
+  "Most of my lab time goes into Active Directory labs and isolated VMs, working through multi-hop attack paths or reproducing public exploits. Dante, Zephyr, CPTS, and CRTO gave me most of my practice with pivoting and post-exploitation; BTL1 was about learning to trace that kind of activity in Splunk, Autopsy, and Wireshark.",
   "Right now I'm working through HTB CWES for web exploitation, studying Windows internals, and slowly learning German. I use this site for lab reviews and technical writeups, mostly because trying to write down how something worked makes it obvious when I glossed over a detail.",
   "Away from security, I like flashing custom ROMs on my phone and fixing whatever breaks afterward. I've also been reading Dostoevsky, Kafka, and Marcus Aurelius, and still have a few of their books on my shelf to finish before starting Nietzsche.",
 ];
@@ -89,14 +86,8 @@ export const socialLinks: SocialLink[] = [
   { name: "Email", href: "mailto:info@muntazirmehdi.com" },
 ];
 
-export const contactLinks: SocialLink[] = [
-  { name: "Email", href: "mailto:info@muntazirmehdi.com" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/mntzr" },
-  { name: "GitHub", href: "https://github.com/muntazirx" },
-];
-
 export const cvSummary =
-  "Cybersecurity practitioner with experience in Windows and Active Directory administration, endpoint hardening, vulnerability assessment, and internal penetration testing. Certified in CRTO, CPTS, BTL1, and eJPT.";
+  "IT and security administrator with hands-on experience running Windows and Active Directory environments, hardening endpoints, and conducting internal penetration tests and vulnerability assessments. Holds CRTO, CPTS, BTL1, and eJPT.";
 
 export const certifications: CertificationItem[] = [
   {
@@ -219,7 +210,7 @@ export const labs: LabItem[] = [
     name: "HTB Zephyr Pro Lab",
     platform: "Hack The Box Pro Labs",
     status: "Completed",
-    note: "End-to-end Active Directory lab spanning multiple domains. Focused on Kerberoasting, ACL abuse, lateral movement, and attacking trust relationships across forests.",
+    note: "Multi-domain Active Directory lab covering Kerberoasting, ACL abuse, lateral movement, and cross-forest trust attacks.",
     tags: ["Active Directory", "Kerberoasting", "ACL abuse", "Forest trusts"],
     href: "https://www.hackthebox.com/achievement/prolabs/1843606/17",
     linkLabel: "Certificate",

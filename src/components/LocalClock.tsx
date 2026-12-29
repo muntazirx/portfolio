@@ -36,9 +36,7 @@ export default function LocalClock() {
         aria-hidden="true"
       />
       <span>Al Khobar, SA</span>
-      <span className="text-foreground/25" aria-hidden="true">
-        ·
-      </span>
+      <span aria-hidden="true">·</span>
       <span>{time ?? "UTC+3"}</span>
     </span>
   );

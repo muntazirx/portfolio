@@ -133,7 +133,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       {
         id: "rss",
         group: "Pages",
-        label: "RSS Feed",
+        label: "RSS feed",
         hint: "/feed.xml",
         external: true,
         action: () => {
@@ -158,7 +158,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       {
         id: "copy-email",
         group: "Connect",
-        label: copiedEmail ? "Copied email address" : `Copy email (${contactEmail})`,
+        label: copiedEmail ? "Email address copied" : `Copy email (${contactEmail})`,
         hint: copiedEmail ? "copied" : "copy",
         action: async () => {
           try {
@@ -243,15 +243,15 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Quick jump menu"
+      aria-label="Search"
       onKeyDown={handleDialogKeyDown}
       className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[13vh] bg-black/70 print:hidden"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeMenu();
       }}
     >
-      <div className="w-full max-w-lg rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl overflow-hidden">
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border)]">
+      <div className="w-full max-w-lg rounded-md border border-border-strong bg-surface shadow-2xl overflow-hidden">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
           <Search className="h-4 w-4 text-muted shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -261,27 +261,30 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Jump to post, page or link..."
-            aria-label="Filter destinations"
-            className="w-full bg-transparent text-sm text-heading placeholder:text-muted focus:outline-none"
+            placeholder="Search posts, pages, and links"
+            aria-label="Search posts, pages, and links"
+            className="w-full bg-transparent text-sm text-heading placeholder:text-muted outline-none focus-visible:outline-none"
           />
           <button
             type="button"
             onClick={closeMenu}
             className="kbd-key cursor-pointer hover:text-heading"
-            aria-label="Close quick jump menu"
+            aria-label="Close search"
           >
             esc
           </button>
         </div>
 
         <div
-          className="max-h-[60vh] overflow-y-auto p-2"
-          style={{ scrollbarWidth: "thin" }}
+          className="max-h-[68vh] overflow-y-auto p-2"
+          style={{
+            scrollbarWidth: "thin",
+            scrollbarColor: "var(--border-strong) transparent",
+          }}
         >
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted">
-              No matches found.
+              Nothing matches &ldquo;{query.trim()}&rdquo;.
             </div>
           ) : (
             groups.map((group) => {
@@ -290,7 +293,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
 
               return (
                 <div key={group} className="mb-2 last:mb-0">
-                  <div className="px-2.5 py-1.5 mono text-[0.68rem] uppercase tracking-wider text-muted">
+                  <div className="eyebrow px-2 py-1.5">
                     {group}
                   </div>
                   <ul>
@@ -304,9 +307,9 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
                             type="button"
                             onMouseEnter={() => setActiveIndex(flatIdx)}
                             onClick={() => item.action()}
-                            className={`w-full text-left flex items-center justify-between gap-3 px-2.5 py-2 rounded-md text-sm transition-colors cursor-pointer ${
+                            className={`w-full text-left flex items-center justify-between gap-3 px-2 py-2 rounded-sm text-sm transition-colors cursor-pointer ${
                               isSelected
-                                ? "bg-[var(--surface-raised)] text-heading"
+                                ? "bg-surface-raised text-heading"
                                 : "text-foreground hover:text-heading"
                             }`}
                           >

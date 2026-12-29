@@ -5,26 +5,15 @@ import BlogToc from "@/components/BlogToc";
 import ViewCounter from "@/components/ViewCounter";
 import { siteMeta } from "@/data/site";
 import { getAllPosts, getPostBySlug } from "@/lib/mdx";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { formatPostDate } from "@/lib/format";
 
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
   return posts.map((post) => ({ slug: post.slug }));
-}
-
-function formatFullDate(date?: string, year?: string): string {
-  if (!date) return year ?? "";
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return year ?? date;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -88,7 +77,7 @@ export default async function BlogPost({ params }: Params) {
     notFound();
   }
 
-  const formattedDate = formatFullDate(post.date, post.year);
+  const formattedDate = formatPostDate(post.date, post.year);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -140,21 +129,13 @@ export default async function BlogPost({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <div className="px-5 sm:px-6 pt-10 sm:pt-14 pb-20 max-w-[1040px] mx-auto grid grid-cols-1 lg:grid-cols-[210px_minmax(0,68ch)] lg:justify-center gap-12">
+      <div className="page max-w-[1040px] grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,68ch)] lg:justify-center gap-12">
         <aside className="hidden lg:block">
           <div className="sticky top-12 space-y-8">
-            <Link
-              href="/blog"
-              className="unstyled inline-flex items-center gap-1.5 mono text-xs text-muted hover:text-heading transition-colors group"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>Back to Writing</span>
-            </Link>
+            <BackToWriting />
 
             <section>
-              <div className="mono text-[0.68rem] uppercase tracking-wider text-muted mb-3">
-                Contents
-              </div>
+              <div className="eyebrow mb-3">Contents</div>
               <Suspense fallback={null}>
                 <BlogToc />
               </Suspense>
@@ -163,25 +144,11 @@ export default async function BlogPost({ params }: Params) {
         </aside>
 
         <article className="min-w-0 max-w-[68ch] mx-auto lg:mx-0 w-full">
-          <Link
-            href="/blog"
-            className="lg:hidden unstyled inline-flex items-center gap-1.5 mono text-xs text-muted hover:text-heading transition-colors group mb-6"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            <span>Back to Writing</span>
-          </Link>
+          <BackToWriting className="lg:hidden mb-6" />
 
-          <header className="pb-8 border-b border-[var(--border)]">
-            <div className="flex flex-wrap items-center gap-2.5 mono text-xs text-muted">
-              <span>{formattedDate}</span>
-              {post.readingTime && (
-                <>
-                  <span className="text-foreground/25" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{post.readingTime}</span>
-                </>
-              )}
+          <header className="pb-8 mb-8 border-b border-border">
+            <div className="mono text-xs text-muted">
+              {[formattedDate, post.readingTime].filter(Boolean).join(" · ")}
               <ViewCounter slug={slug} />
             </div>
 
@@ -190,24 +157,38 @@ export default async function BlogPost({ params }: Params) {
             </h1>
 
             {post.description && (
-              <p className="mt-3.5 text-[0.95rem] text-muted leading-relaxed">
+              <p className="mt-3 text-[0.95rem] text-muted leading-relaxed">
                 {post.description}
               </p>
             )}
           </header>
 
-          <div className="prose-blog mt-8">{post.content}</div>
+          <div className="prose-blog">{post.content}</div>
 
-          <hr className="my-12 border-[var(--border)]" />
           <nav
             aria-label="Post navigation"
-            className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm"
+            className="mt-12 pt-12 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm"
           >
             <PrevNext slug={slug} />
           </nav>
         </article>
       </div>
     </>
+  );
+}
+
+function BackToWriting({ className = "" }: { className?: string }) {
+  return (
+    <Link
+      href="/blog"
+      className={`unstyled group inline-flex items-center gap-1.5 mono text-xs text-muted hover:text-heading transition-colors ${className}`}
+    >
+      <ArrowLeft
+        className="h-3 w-3 transition-transform group-hover:-translate-x-0.5"
+        aria-hidden="true"
+      />
+      <span>All writing</span>
+    </Link>
   );
 }
 
@@ -223,13 +204,12 @@ async function PrevNext({ slug }: { slug: string }) {
         {prev && (
           <Link
             href={`/blog/${prev.slug}`}
-            className="unstyled block text-muted hover:text-heading transition-colors"
+            className="unstyled group block text-heading hover:text-accent transition-colors"
           >
-            <span className="mono text-[0.68rem] uppercase tracking-wider text-muted/75">
-              Previous
-            </span>
-            <span className="mt-1 block text-heading/90 leading-snug">
-              ← {prev.title}
+            <span className="eyebrow">Previous</span>
+            <span className="mt-1 flex items-start gap-1.5 leading-snug">
+              <ArrowLeft className="h-3.5 w-3.5 mt-[0.2em] shrink-0" aria-hidden="true" />
+              <span>{prev.title}</span>
             </span>
           </Link>
         )}
@@ -238,13 +218,12 @@ async function PrevNext({ slug }: { slug: string }) {
         {next && (
           <Link
             href={`/blog/${next.slug}`}
-            className="unstyled block text-muted hover:text-heading transition-colors"
+            className="unstyled group block text-heading hover:text-accent transition-colors"
           >
-            <span className="mono text-[0.68rem] uppercase tracking-wider text-muted/75">
-              Next
-            </span>
-            <span className="mt-1 block text-heading/90 leading-snug">
-              {next.title} →
+            <span className="eyebrow">Next</span>
+            <span className="mt-1 flex items-start sm:justify-end gap-1.5 leading-snug">
+              <span>{next.title}</span>
+              <ArrowRight className="h-3.5 w-3.5 mt-[0.2em] shrink-0" aria-hidden="true" />
             </span>
           </Link>
         )}
