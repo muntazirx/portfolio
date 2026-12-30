@@ -1,51 +1,98 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. See DESIGN.md for the rules behind these values.
- * Only reference these variables (or the Tailwind names mapped below);
- * avoid one-off hex values, rgba borders, or arbitrary radii in components.
+ * Design System Tokens — see DESIGN.md for full specification.
+ *
+ * Non-negotiable system constraints:
+ * 1. Spacing uses ONLY the 7-step 4/8pt scale: 4 / 8 / 12 / 16 / 24 / 32 / 48px.
+ * 2. Typography uses ONLY the 7-step scale with 4pt-aligned line-heights and 2 weights (400, 500).
+ * 3. Surfaces, borders, radii, shadows, and transitions reference semantic tokens only.
  */
 :root {
   color-scheme: dark;
 
-  /* Color */
-  --background: #0c0d0e;
-  --surface: #131517;
-  --surface-raised: #181b1e;
-  --heading: #ededec;
-  --foreground: #a5aab2;
-  --muted: #7e8590;
+  /* 1. Surfaces & Elevation */
+  --bg-canvas: #0c0d0e;
+  --bg-surface: #131517;
+  --bg-elevated: #171a1e;
+  --bg-active: rgba(255, 255, 255, 0.055);
+  --bg-backdrop: rgba(0, 0, 0, 0.72);
+
+  /* 2. Text & Accent Hierarchy */
+  --text-primary: #ededec;
+  --text-secondary: #a7acb4;
+  --text-tertiary: #7d8490;
   --accent: #68c7a3;
+  --accent-subtle: color-mix(in oklab, var(--accent) 8%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent) 28%, transparent);
 
-  /* Lines. One weight (1px), three strengths. */
-  --border: rgba(255, 255, 255, 0.075); /* dividers, containers */
-  --border-strong: rgba(255, 255, 255, 0.14); /* controls: buttons, keys, dialog */
-  --border-hover: rgba(255, 255, 255, 0.26); /* hover state for controls */
-  --link-underline: rgba(255, 255, 255, 0.2);
+  /* 3. Hairline Borders (1px weight, 3 semantic states) */
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --link-underline: rgba(255, 255, 255, 0.22);
 
-  /* Radius. sm for small controls and inline elements, md for containers. */
+  /* 4. Strict 4/8pt Spacing Scale (4 / 8 / 12 / 16 / 24 / 32 / 48) */
+  --space-1: 0.25rem; /*  4px */
+  --space-2: 0.5rem;  /*  8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-6: 1.5rem;  /* 24px */
+  --space-8: 2rem;    /* 32px */
+  --space-12: 3rem;   /* 48px */
+
+  /* 5. Structural Layout Constraints (all exact multiples of 8px) */
+  --page-width: 44rem;    /*  704px (88 * 8px) */
+  --article-width: 64rem; /* 1024px (128 * 8px) */
+  --toc-col: 13rem;       /*  208px (26 * 8px) */
+  --label-col: 10rem;     /*  160px (20 * 8px) */
+  --prose-measure: 64ch;
+
+  /* 6. Refined 7-Step Type Scale (4pt baseline line-heights) */
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.25rem;    /* 20px */
+  --text-xl: 1.5rem;     /* 24px */
+  --text-2xl: 1.75rem;   /* 28px */
+
+  --leading-16: 1rem;    /* 16px */
+  --leading-20: 1.25rem; /* 20px */
+  --leading-24: 1.5rem;  /* 24px */
+  --leading-28: 1.75rem; /* 28px */
+  --leading-32: 2rem;    /* 32px */
+  --leading-36: 2.25rem; /* 36px */
+
+  /* 7. Radius & Shadow */
   --radius-sm: 4px;
   --radius-md: 6px;
+  --shadow-key: 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-overlay:
+    0 24px 48px -12px rgba(0, 0, 0, 0.76),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
 
-  /* Layout */
-  --page-width: 700px;
-  --section-space: 3rem; /* space above and below every section divider */
-  --label-col: 10rem; /* left label column in two-column rows */
+  /* 8. Motion */
+  --duration-fast: 140ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-active: var(--bg-active);
+  --color-backdrop: var(--bg-backdrop);
+  --color-heading: var(--text-primary);
+  --color-foreground: var(--text-secondary);
+  --color-muted: var(--text-tertiary);
   --color-accent: var(--accent);
-  --color-heading: var(--heading);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
+  --color-border: var(--border-subtle);
+  --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
-  --color-border-hover: var(--border-hover);
   --radius-sm: 4px;
   --radius-md: 6px;
+  --shadow-overlay: var(--shadow-overlay);
   --font-sans: var(--font-geist);
   --font-mono: var(--font-jetbrains);
 }
@@ -53,13 +100,15 @@
 @layer base {
   html,
   body {
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--bg-canvas);
+    color: var(--text-secondary);
   }
 
   body {
     font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
       Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: var(--text-sm);
+    line-height: var(--leading-24);
     min-height: 100vh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -68,14 +117,15 @@
 
   ::selection {
     background: color-mix(in oklab, var(--accent) 22%, transparent);
-    color: var(--heading);
+    color: var(--text-primary);
   }
 
   h1,
   h2,
   h3,
   h4 {
-    color: var(--heading);
+    color: var(--text-primary);
+    font-weight: 500;
     letter-spacing: -0.02em;
   }
 
@@ -83,18 +133,18 @@
     color: inherit;
   }
 
-  /* Links inside running text are underlined so they look clickable. */
+  /* Running prose links carry an explicit resting underline signifier. */
   a[href]:not(.unstyled) {
     text-decoration: underline;
     text-decoration-color: var(--link-underline);
-    text-underline-offset: 4px;
+    text-underline-offset: var(--space-1);
     transition:
-      color 150ms ease,
-      text-decoration-color 150ms ease;
+      color var(--duration-fast) var(--ease-out),
+      text-decoration-color var(--duration-fast) var(--ease-out);
   }
 
   a[href]:not(.unstyled):hover {
-    color: var(--heading);
+    color: var(--text-primary);
     text-decoration-color: var(--accent);
   }
 
@@ -102,51 +152,98 @@
   button:focus-visible,
   input:focus-visible,
   [tabindex]:focus-visible {
-    outline: 1.5px solid color-mix(in oklab, var(--accent) 75%, transparent);
+    outline: 1.5px solid color-mix(in oklab, var(--accent) 80%, transparent);
     outline-offset: 3px;
     border-radius: var(--radius-sm);
+  }
+
+  /* Cohesive icon style: 1.65px optical stroke harmonizes with 1px hairlines & Geist. */
+  svg.lucide {
+    stroke-width: 1.65;
+    flex-shrink: 0;
   }
 }
 
 @layer components {
-  /* ---------- Layout ---------- */
+  /* ---------- Layout Primitives (Strict 4/8pt Grid) ---------- */
 
-  /* Standard page column. Widen with a max-w-* utility (blog posts). */
   .page {
     width: 100%;
     max-width: var(--page-width);
     margin-inline: auto;
-    padding: 3rem 1.25rem 4rem;
+    padding: var(--space-8) var(--space-4) var(--space-12);
   }
 
-  /* Same width and gutters as .page, without vertical padding.
-     Used by the masthead and footer so their edges line up with content. */
   .page-row {
     width: 100%;
     max-width: var(--page-width);
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: var(--space-4);
   }
 
   @media (min-width: 640px) {
     .page {
-      padding: 4rem 1.5rem 4rem;
+      padding: var(--space-12) var(--space-6);
     }
     .page-row {
-      padding-inline: 1.5rem;
+      padding-inline: var(--space-6);
     }
   }
 
-  /* Page intro block, closed by a divider. */
-  .page-header {
-    padding-bottom: var(--section-space);
-    margin-bottom: var(--section-space);
-    border-bottom: 1px solid var(--border);
+  /* Two-column editorial article shell with sticky TOC rail */
+  .article-shell {
+    max-width: var(--article-width);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
   }
 
-  /* Sections are separated by a single divider with equal space on both sides. */
+  .article-body {
+    min-width: 0;
+    width: 100%;
+    max-width: var(--prose-measure);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .article-shell {
+      grid-template-columns: var(--toc-col) minmax(0, var(--prose-measure));
+      justify-content: center;
+    }
+    .article-body {
+      margin-inline: 0;
+    }
+  }
+
+  /* Swiss two-column row: 160px metadata spine + 24px gutter + content spine */
+  .split-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  @media (min-width: 640px) {
+    .split-row {
+      grid-template-columns: var(--label-col) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+
+  .page-header {
+    padding-bottom: var(--space-12);
+    margin-bottom: var(--space-12);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .article-header {
+    padding-bottom: var(--space-8);
+    margin-bottom: var(--space-8);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* Symmetrical 48px section rhythm around single hairline dividers */
   .section {
-    padding-block: var(--section-space);
+    padding-block: var(--space-12);
   }
   .section:first-child,
   .page-header + .section {
@@ -156,38 +253,95 @@
     padding-bottom: 0;
   }
   .section + .section {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--border-subtle);
   }
 
   .section-header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
   }
 
-  /* ---------- Type roles ---------- */
+  /* ---------- Typography Roles ---------- */
 
-  /* Section title: sentence case, heading color. */
-  .section-label {
-    font-size: 0.82rem;
+  /* Display H1 (28px / 36px) — Article title & CV name */
+  .heading-display {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-36);
     font-weight: 500;
-    color: var(--heading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
   }
 
-  /* Small uppercase label for UI chrome: "Contents", "Next", menu groups. */
+  /* Page H1 (24px / 32px) — Index & utility pages (/blog, 404) */
+  .heading-page {
+    font-size: var(--text-xl);
+    line-height: var(--leading-32);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+
+  /* Intro Statement H1 (20px mobile -> 24px desktop, regular weight) */
+  .heading-intro {
+    font-size: var(--text-lg);
+    line-height: var(--leading-28);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 640px) {
+    .heading-intro {
+      font-size: var(--text-xl);
+      line-height: var(--leading-36);
+    }
+  }
+
+  /* Content Row Title (16px / 24px, medium weight) */
+  .row-title {
+    font-size: var(--text-base);
+    line-height: var(--leading-24);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+
+  /* Long-form intro & article body (16px / 28px) */
+  .text-prose {
+    font-size: var(--text-base);
+    line-height: var(--leading-28);
+    color: var(--text-secondary);
+  }
+
+  /* Compact UI & nav text (14px / 20px) */
+  .text-ui {
+    font-size: var(--text-sm);
+    line-height: var(--leading-20);
+  }
+
+  /* Secondary multi-line description & CV copy (14px / 24px) */
+  .text-copy {
+    font-size: var(--text-sm);
+    line-height: var(--leading-24);
+    color: var(--text-secondary);
+  }
+
+  /* Unified structural category label (11px / 16px uppercase mono).
+     Shared across section headers, TOC header, command groups, and Prev/Next. */
   .eyebrow {
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.68rem;
-    line-height: 1.4;
+    font-size: var(--text-2xs);
+    line-height: var(--leading-16);
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
   }
 
-  /* Monospace with tabular numerals, for dates and other data. */
+  /* Technical monospace data (12px / 16px, tabular numerals) */
   .mono {
     font-family: var(--font-mono), ui-monospace, "JetBrains Mono", "SF Mono",
       Menlo, Consolas, monospace;
@@ -195,112 +349,238 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* ---------- Controls ---------- */
+  .text-meta {
+    font-family: var(--font-mono), ui-monospace, "JetBrains Mono", "SF Mono",
+      Menlo, Consolas, monospace;
+    font-feature-settings: "zero", "ss01";
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-xs);
+    line-height: var(--leading-16);
+    color: var(--text-tertiary);
+  }
 
-  /* Bordered button. Reserved for the primary action on a page. */
+  /* ---------- Interactive Controls & States ---------- */
+
+  /* Masthead navigation link with full-height hit area & active bottom rail */
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-12);
+    font-size: var(--text-sm);
+    line-height: var(--leading-20);
+    color: var(--text-tertiary);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+  .nav-link[aria-current="page"] {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .nav-link[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  /* Primary / Secondary bordered action button (32px height, 12px inline pad, 8px gap) */
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    height: 2.25rem;
-    padding-inline: 0.875rem;
-    font-size: 0.8125rem;
-    line-height: 1;
-    color: var(--heading);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: var(--leading-20);
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
-    transition: border-color 150ms ease;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
   }
   .btn:hover {
-    border-color: var(--border-hover);
+    background: var(--bg-active);
+    border-color: var(--border-strong);
+  }
+  .btn:active {
+    transform: translateY(0.5px);
   }
 
-  /* Keyboard key. Shows a shortcut; never the only label on a control. */
+  /* Subtle command trigger button in the masthead (distinct from page links) */
+  .btn-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--space-8);
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: var(--leading-20);
+    color: var(--text-tertiary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+  @media (min-width: 640px) {
+    .btn-trigger {
+      padding-inline: var(--space-3);
+    }
+  }
+  .btn-trigger:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+  }
+
+  /* Compact borderless utility button (e.g. code copy) */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: var(--space-6);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .btn-ghost:hover {
+    color: var(--text-primary);
+    background: var(--bg-active);
+  }
+
+  /* Tactile keyboard shortcut badge (16px height, 4px inline pad) */
   .kbd-key {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.25rem;
-    height: 1.25rem;
-    padding: 0 0.3rem;
+    min-width: var(--space-4);
+    height: var(--space-4);
+    padding-inline: var(--space-1);
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.68rem;
+    font-size: var(--text-2xs);
     line-height: 1;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
+    color: var(--text-tertiary);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+    box-shadow: var(--shadow-key);
   }
 
-  /* ---------- Lists ---------- */
+  /* ---------- Lists & Containers ---------- */
 
-  /* Hairline that ties a row title to its right-aligned metadata. */
   .leader-line {
     flex: 1;
-    min-width: 1.5rem;
+    min-width: var(--space-6);
     height: 1px;
-    background: var(--border);
-    transition: background-color 160ms ease;
+    background: var(--border-subtle);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
-  /* ---------- Containers ---------- */
-
   .panel {
-    padding: 1rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
   }
 
   .callout {
-    padding: 1rem;
-    border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+    padding: var(--space-4);
+    border: 1px solid var(--accent-border);
     border-radius: var(--radius-md);
-    background: color-mix(in oklab, var(--accent) 7%, transparent);
+    background: var(--accent-subtle);
   }
 
   .code-block {
-    margin-block: 1.25rem;
+    margin-block: var(--space-6);
     overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
   }
 
-  /* Header padding matches the pre padding so the label and code share a left edge. */
   .code-block-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.5rem 1rem;
-    border-bottom: 1px solid var(--border);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
-  /* CV bullet */
+  .toc-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    font-size: var(--text-xs);
+    line-height: var(--leading-20);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) transparent;
+  }
+
+  .command-backdrop {
+    padding: var(--space-12) var(--space-4) var(--space-4);
+    background: var(--bg-backdrop);
+  }
+
+  @media (min-width: 640px) {
+    .command-backdrop {
+      padding-top: calc(var(--space-12) * 2);
+    }
+  }
+
+  .command-dialog {
+    width: 100%;
+    max-width: 32rem; /* 512px (64 * 8px) */
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .command-list {
+    max-height: 68vh;
+    overflow-y: auto;
+    padding: var(--space-2);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) transparent;
+  }
+
   .cv-bullet::before {
     content: "·";
     position: absolute;
     left: 0;
     top: 0;
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.85em;
-    line-height: 1.65;
+    line-height: var(--leading-24);
   }
-}
 
-@layer components {
-  /* Row lists: when one row is hovered, the others fade so the target is clear.
-     Only use on lists where each row is a single link. */
+  /* Sibling-dimming focus cue for single-target row lists */
   @media (hover: hover) {
     .index-list:hover .index-item {
-      opacity: 0.5;
+      opacity: 0.48;
     }
 
     .index-list .index-item {
-      transition: opacity 170ms ease;
+      transition: opacity var(--duration-fast) var(--ease-out);
     }
 
     .index-list .index-item:hover,
@@ -323,48 +603,56 @@
   @media (prefers-reduced-motion: reduce) {
     .index-list .index-item,
     .leader-line,
+    .btn,
+    .btn-trigger,
+    .btn-ghost,
+    .nav-link,
     a[href]:not(.unstyled) {
       transition: none;
     }
   }
 
-  /* ---------- Long-form article ---------- */
+  /* ---------- Long-Form Article Prose (Strict 4/8pt Rhythm) ---------- */
 
   .prose-blog {
-    color: var(--foreground);
-    line-height: 1.82;
-    font-size: 0.98rem;
+    font-size: var(--text-base);
+    line-height: var(--leading-28);
+    color: var(--text-secondary);
   }
   .prose-blog > :first-child {
     margin-top: 0;
   }
   .prose-blog p {
-    margin: 1rem 0;
-  }
-  .prose-blog h2,
-  .prose-blog h3 {
-    color: var(--heading);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    margin-top: 2.5rem;
-    margin-bottom: 0.75rem;
-    scroll-margin-top: 5rem;
+    margin-block: var(--space-4);
   }
   .prose-blog h2 {
-    font-size: 1.25rem;
+    font-size: var(--text-lg);
+    line-height: var(--leading-28);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-3);
+    scroll-margin-top: var(--space-12);
   }
   .prose-blog h3 {
-    font-size: 1.06rem;
-    margin-top: 2rem;
+    font-size: var(--text-base);
+    line-height: var(--leading-24);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-2);
+    scroll-margin-top: var(--space-12);
   }
   .prose-blog strong {
-    color: var(--heading);
+    color: var(--text-primary);
     font-weight: 500;
   }
   .prose-blog ul,
   .prose-blog ol {
-    margin: 1.25rem 0;
-    padding-left: 1.25rem;
+    margin-block: var(--space-4);
+    padding-left: var(--space-6);
   }
   .prose-blog ul {
     list-style: disc;
@@ -373,48 +661,50 @@
     list-style: decimal;
   }
   .prose-blog li {
-    margin: 0.5rem 0;
+    margin-block: var(--space-2);
   }
   .prose-blog li::marker {
-    color: var(--muted);
+    color: var(--text-tertiary);
   }
   .prose-blog a {
-    color: var(--heading);
+    color: var(--text-primary);
   }
   .prose-blog a:hover {
     color: var(--accent);
   }
   .prose-blog blockquote {
-    border-left: 2px solid var(--border-strong);
-    padding-left: 1rem;
-    color: var(--muted);
+    border-left: 2px solid var(--border-default);
+    padding-left: var(--space-4);
+    color: var(--text-tertiary);
     font-style: italic;
-    margin: 1.25rem 0;
+    margin-block: var(--space-6);
   }
   .prose-blog hr {
-    margin: 2.5rem 0;
-    border-color: var(--border);
+    margin-block: var(--space-12);
+    border-color: var(--border-subtle);
   }
   .prose-blog code:not(pre code) {
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.84em;
-    padding: 0.125rem 0.375rem;
+    font-size: 0.85em;
+    padding: 0 var(--space-1);
     border-radius: var(--radius-sm);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--heading);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
   .prose-blog pre {
-    padding: 1rem;
+    padding: var(--space-4);
     overflow-x: auto;
-    margin: 1.25rem 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    margin-block: var(--space-6);
+    font-size: var(--text-xs);
+    line-height: var(--leading-20);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-color: var(--border-default) transparent;
   }
   .prose-blog .code-block pre {
     margin: 0;
@@ -423,47 +713,49 @@
     border-radius: 0;
   }
 
-  /* Media: every image gets the same frame, every figure the same spacing. */
-  .prose-blog figure,
-  .prose-blog .figure {
-    margin: 2rem 0;
+  .prose-blog figure {
+    margin-block: var(--space-8);
   }
-  /* rehype-pretty-code wraps code blocks in a figure; .code-block owns that margin. */
   .prose-blog figure[data-rehype-pretty-code-figure] {
     margin: 0;
   }
   .prose-blog img {
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
   }
+  /* Named figure sizing variants so MDX never uses arbitrary pixel classes */
+  .prose-blog .figure-compact img {
+    max-width: 22rem; /* 352px (44 * 8px) */
+  }
+  .prose-blog .figure-medium img {
+    max-width: 32rem; /* 512px (64 * 8px) */
+  }
   .prose-blog figcaption {
-    margin-top: 0.5rem;
+    margin-top: var(--space-2);
     text-align: center;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-16);
+    color: var(--text-tertiary);
   }
   .prose-blog .callout {
-    margin: 1.5rem 0;
-  }
-  .prose-blog .callout code {
-    font-size: 0.8em;
+    margin-block: var(--space-6);
   }
 }
 
-/* ---------- Print rules for /cv ---------- */
+/* ---------- Print Rules for /cv ---------- */
 @media print {
   :root {
     color-scheme: light;
-    --background: #ffffff;
-    --surface: #ffffff;
-    --foreground: #1f2937;
-    --heading: #0f172a;
-    --muted: #6b7280;
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-elevated: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #1f2937;
+    --text-tertiary: #6b7280;
     --accent: #0f766e;
-    --border: rgba(15, 23, 42, 0.12);
-    --border-strong: rgba(15, 23, 42, 0.22);
-    --section-space: 1.25rem;
+    --border-subtle: rgba(15, 23, 42, 0.12);
+    --border-default: rgba(15, 23, 42, 0.22);
+    --space-12: 1.25rem;
   }
   html,
   body {
@@ -479,13 +771,11 @@
     padding: 0 !important;
     margin: 0 !important;
   }
-  .cv-page section {
+  .cv-page section,
+  .cv-page article {
     break-inside: avoid;
   }
   .cv-page header {
     break-after: avoid;
-  }
-  .cv-page article {
-    break-inside: avoid;
   }
 }

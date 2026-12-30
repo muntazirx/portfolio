@@ -32,8 +32,7 @@ export default function BlogToc() {
     let frame = 0;
     const updateActive = () => {
       frame = 0;
-      // Offset slightly past scroll-margin-top (5rem = 80px) so anchor jumps activate their target.
-      const threshold = 112;
+      const threshold = 96;
       let current = headings[0]?.id ?? "";
       for (const h of headings) {
         if (h.getBoundingClientRect().top <= threshold) {
@@ -70,25 +69,19 @@ export default function BlogToc() {
 
   return (
     <nav aria-label="Table of contents">
-      <ul
-        className="max-h-[60vh] overflow-y-auto text-[0.78rem]"
-        style={{
-          scrollbarWidth: "thin",
-          scrollbarColor: "var(--border-strong) transparent",
-        }}
-      >
+      <ul className="toc-list">
         {items.map((it) => (
           <li key={it.id}>
             <a
               href={`#${it.id}`}
               onClick={() => setActiveId(it.id)}
               aria-current={activeId === it.id ? "location" : undefined}
-              className={`unstyled block border-l py-1 leading-snug transition-colors ${
+              className={`unstyled block border-l py-1 transition-colors ${
                 it.level === 3 ? "pl-6" : "pl-3"
               } ${
                 activeId === it.id
-                  ? "border-accent text-heading"
-                  : "border-border text-muted hover:border-border-strong hover:text-heading"
+                  ? "border-accent text-heading font-medium"
+                  : "border-border text-muted hover:border-border-default hover:text-heading"
               }`}
             >
               {it.text}

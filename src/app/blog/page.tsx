@@ -41,19 +41,17 @@ export default async function BlogIndexPage() {
     <div className="page">
       <header className="page-header flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-medium text-heading tracking-[-0.025em]">
-            Writing
-          </h1>
-          <p className="mt-2 text-sm text-muted max-w-lg leading-relaxed">
+          <h1 className="heading-page">Writing</h1>
+          <p className="mt-2 text-copy text-muted">
             Lab reviews, exam notes, and writeups from VMs I&apos;ve been testing.
           </p>
         </div>
 
         <a
           href="/feed.xml"
-          className="unstyled mono text-xs text-muted hover:text-heading inline-flex items-center gap-1.5 transition-colors shrink-0"
+          className="unstyled text-meta hover:text-heading inline-flex items-center gap-1 transition-colors shrink-0"
         >
-          <Rss className="h-3 w-3" aria-hidden="true" />
+          <Rss className="size-3" aria-hidden="true" />
           <span>RSS</span>
         </a>
       </header>

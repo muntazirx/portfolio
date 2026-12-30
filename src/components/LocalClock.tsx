@@ -30,14 +30,10 @@ export default function LocalClock() {
   }, []);
 
   return (
-    <span className="mono text-xs text-muted inline-flex items-center gap-2">
-      <span
-        className="inline-block h-1.5 w-1.5 rounded-full bg-accent"
-        aria-hidden="true"
-      />
+    <p className="text-meta inline-flex items-center gap-2">
       <span>Al Khobar, SA</span>
       <span aria-hidden="true">·</span>
       <span>{time ?? "UTC+3"}</span>
-    </span>
+    </p>
   );
 }

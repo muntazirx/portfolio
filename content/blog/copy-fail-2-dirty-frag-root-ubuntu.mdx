@@ -131,14 +131,14 @@ From the new shell, I verified `id` and inspected `/etc/passwd`, where the injec
 
 Dumping `/etc/shadow` confirmed this was real host root rather than a mapped root UID inside an isolated user namespace:
 
-<figure>
+<figure className="figure-medium">
   <Image
     src="/blog/dirty-frag/shadow-uname-proof.png"
     alt="Terminal showing /etc/shadow output and kernel version 6.8.0-111-generic"
     width={427}
     height={179}
-    className="mx-auto h-auto w-full max-w-[520px]"
-    sizes="(min-width: 1024px) 520px, 100vw"
+    className="mx-auto h-auto w-full"
+    sizes="(min-width: 1024px) 512px, 100vw"
   />
   <figcaption>
     Reading <code>/etc/shadow</code> and confirming kernel <code>6.8.0-111-generic</code> from the root shell.
@@ -177,14 +177,14 @@ sudo sh -c "printf 'install esp4 /bin/false\ninstall esp6 /bin/false\ninstall rx
 
 Flushing `drop_caches` (or rebooting) matters if you're testing on a box that may already have poisoned pages sitting in RAM. Once I applied the blacklist on my VM and re-ran the exploit, `xfrm` setup failed immediately and `/etc/passwd` stayed untouched:
 
-<figure>
+<figure className="figure-medium">
   <Image
     src="/blog/dirty-frag/mitigation-failed.png"
     alt="Terminal showing xfrm install failed and mutation did not land after mitigation"
     width={501}
     height={168}
-    className="mx-auto h-auto w-full max-w-[520px]"
-    sizes="(min-width: 1024px) 520px, 100vw"
+    className="mx-auto h-auto w-full"
+    sizes="(min-width: 1024px) 512px, 100vw"
   />
   <figcaption>
     With <code>esp4</code>, <code>esp6</code>, and <code>rxrpc</code> blocked, <code>xfrm</code> setup failed and the page-cache write never landed.

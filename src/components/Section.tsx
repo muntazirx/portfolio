@@ -7,12 +7,12 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** A page section: one divider above it, the same spacing on every page. */
+/** A page section: one divider above it, identical 48px rhythm on every page. */
 export default function Section({ title, id, action, className = "", children }: Props) {
   return (
     <section id={id} className={`section ${className}`}>
       <div className="section-header">
-        <h2 className="section-label">{title}</h2>
+        <h2 className="eyebrow">{title}</h2>
         {action}
       </div>
       {children}

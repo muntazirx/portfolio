@@ -55,22 +55,22 @@ export default function CodeBlock(props: PreProps) {
 
   return (
     <div className="code-block">
-      <div className="code-block-header mono text-[0.7rem] text-muted">
+      <div className="code-block-header text-meta">
         <span>{language}</span>
         <button
           type="button"
           onClick={handleCopy}
           aria-label={copied ? "Copied code" : "Copy code"}
-          className="inline-flex items-center gap-1 -my-1 py-1 text-muted hover:text-heading transition-colors cursor-pointer"
+          className="btn-ghost -my-1"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-accent" aria-hidden="true" />
+              <Check className="size-3 text-accent" aria-hidden="true" />
               <span className="text-accent">copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3 w-3" aria-hidden="true" />
+              <Copy className="size-3" aria-hidden="true" />
               <span>copy</span>
             </>
           )}

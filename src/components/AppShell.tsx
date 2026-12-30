@@ -20,10 +20,13 @@ export default function AppShell({ children, posts = [] }: Props) {
         {children}
       </main>
       <footer className="print:hidden border-t border-border">
-        <div className="page-row h-14 flex items-center justify-between gap-4 mono text-xs text-muted">
+        <div className="page-row h-12 flex items-center justify-between gap-4 text-meta">
           <span>{siteMeta.name}</span>
           <div className="flex items-center gap-6">
-            <a href="/feed.xml" className="unstyled py-2 hover:text-heading transition-colors">
+            <a
+              href="/feed.xml"
+              className="unstyled py-2 hover:text-heading transition-colors"
+            >
               RSS
             </a>
             <a

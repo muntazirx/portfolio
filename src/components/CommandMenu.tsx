@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Check, Copy, FileText, Rss, Search } from "lucide-react";
+import { ArrowUpRight, Check, Search } from "lucide-react";
 import { contactEmail, resumeUrl, socialLinks } from "@/data/site";
 
 export type CommandPost = {
@@ -15,8 +15,10 @@ type CommandItem = {
   id: string;
   group: "Pages" | "Writing" | "Connect";
   label: string;
-  hint?: string;
+  meta?: string;
+  keywords?: string;
   external?: boolean;
+  copied?: boolean;
   action: () => void;
 };
 
@@ -93,7 +95,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
         id: "home",
         group: "Pages",
         label: "Home",
-        hint: "/",
+        keywords: "index about labs experience certifications",
         action: () => {
           closeMenu();
           router.push("/");
@@ -103,7 +105,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
         id: "writing",
         group: "Pages",
         label: "Writing",
-        hint: "/blog",
+        keywords: "blog posts articles notes writeups",
         action: () => {
           closeMenu();
           router.push("/blog");
@@ -113,7 +115,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
         id: "cv",
         group: "Pages",
         label: "CV",
-        hint: "/cv",
+        keywords: "resume experience skills education certifications",
         action: () => {
           closeMenu();
           router.push("/cv");
@@ -122,8 +124,9 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       {
         id: "cv-pdf",
         group: "Pages",
-        label: "Download CV (PDF)",
-        hint: "pdf",
+        label: "Download CV",
+        meta: "PDF",
+        keywords: "resume pdf download",
         external: true,
         action: () => {
           closeMenu();
@@ -134,7 +137,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
         id: "rss",
         group: "Pages",
         label: "RSS feed",
-        hint: "/feed.xml",
+        keywords: "feed xml subscribe",
         external: true,
         action: () => {
           closeMenu();
@@ -147,7 +150,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       id: `post-${post.slug}`,
       group: "Writing",
       label: post.title,
-      hint: post.year,
+      meta: post.year,
       action: () => {
         closeMenu();
         router.push(`/blog/${post.slug}`);
@@ -158,8 +161,10 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       {
         id: "copy-email",
         group: "Connect",
-        label: copiedEmail ? "Email address copied" : `Copy email (${contactEmail})`,
-        hint: copiedEmail ? "copied" : "copy",
+        label: "Copy email",
+        meta: contactEmail,
+        copied: copiedEmail,
+        keywords: "mail contact",
         action: async () => {
           try {
             await navigator.clipboard.writeText(contactEmail);
@@ -180,7 +185,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
           id: `social-${s.name}`,
           group: "Connect" as const,
           label: s.name === "HackTheBox" ? "Hack The Box" : s.name,
-          hint: "external",
+          keywords: s.name.toLowerCase(),
           external: true,
           action: () => {
             closeMenu();
@@ -199,11 +204,13 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q) ||
-        (item.hint?.toLowerCase().includes(q) ?? false)
+        (item.meta?.toLowerCase().includes(q) ?? false) ||
+        (item.keywords?.toLowerCase().includes(q) ?? false)
     );
   }, [items, query]);
 
-  const safeIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+  const safeIndex =
+    filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
 
   const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
@@ -245,14 +252,14 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
       aria-modal="true"
       aria-label="Search"
       onKeyDown={handleDialogKeyDown}
-      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[13vh] bg-black/70 print:hidden"
+      className="command-backdrop fixed inset-0 z-50 flex items-start justify-center print:hidden"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeMenu();
       }}
     >
-      <div className="w-full max-w-lg rounded-md border border-border-strong bg-surface shadow-2xl overflow-hidden">
+      <div className="command-dialog">
         <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-          <Search className="h-4 w-4 text-muted shrink-0" aria-hidden="true" />
+          <Search className="size-4 text-muted" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -263,7 +270,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
             }}
             placeholder="Search posts, pages, and links"
             aria-label="Search posts, pages, and links"
-            className="w-full bg-transparent text-sm text-heading placeholder:text-muted outline-none focus-visible:outline-none"
+            className="w-full bg-transparent text-ui text-heading placeholder:text-muted outline-none focus-visible:outline-none"
           />
           <button
             type="button"
@@ -275,15 +282,9 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
           </button>
         </div>
 
-        <div
-          className="max-h-[68vh] overflow-y-auto p-2"
-          style={{
-            scrollbarWidth: "thin",
-            scrollbarColor: "var(--border-strong) transparent",
-          }}
-        >
+        <div className="command-list">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center text-sm text-muted">
+            <div className="py-8 text-center text-ui text-muted">
               Nothing matches &ldquo;{query.trim()}&rdquo;.
             </div>
           ) : (
@@ -293,9 +294,7 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
 
               return (
                 <div key={group} className="mb-2 last:mb-0">
-                  <div className="eyebrow px-2 py-1.5">
-                    {group}
-                  </div>
+                  <div className="eyebrow px-2 py-1">{group}</div>
                   <ul>
                     {groupItems.map((item) => {
                       const flatIdx = filtered.indexOf(item);
@@ -307,31 +306,33 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
                             type="button"
                             onMouseEnter={() => setActiveIndex(flatIdx)}
                             onClick={() => item.action()}
-                            className={`w-full text-left flex items-center justify-between gap-3 px-2 py-2 rounded-sm text-sm transition-colors cursor-pointer ${
+                            className={`w-full text-left flex items-center justify-between gap-3 px-2 py-2 rounded-sm text-ui transition-colors cursor-pointer ${
                               isSelected
-                                ? "bg-surface-raised text-heading"
+                                ? "bg-active text-heading"
                                 : "text-foreground hover:text-heading"
                             }`}
                           >
-                            <span className="truncate flex items-center gap-2 min-w-0">
-                              {item.id === "copy-email" ? (
-                                copiedEmail ? (
-                                  <Check className="h-3.5 w-3.5 text-accent shrink-0" />
-                                ) : (
-                                  <Copy className="h-3.5 w-3.5 text-muted shrink-0" />
-                                )
-                              ) : item.id === "rss" ? (
-                                <Rss className="h-3.5 w-3.5 text-muted shrink-0" />
-                              ) : item.id === "cv-pdf" ? (
-                                <FileText className="h-3.5 w-3.5 text-muted shrink-0" />
-                              ) : null}
-                              <span className="truncate">{item.label}</span>
-                            </span>
+                            <span className="truncate">{item.label}</span>
 
-                            <span className="mono text-[0.7rem] text-muted shrink-0 inline-flex items-center gap-1">
-                              {item.hint}
-                              {item.external && (
-                                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                            <span className="text-meta shrink-0 inline-flex items-center gap-1">
+                              {item.copied ? (
+                                <>
+                                  <Check
+                                    className="size-3 text-accent"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="text-accent">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  {item.meta && <span>{item.meta}</span>}
+                                  {item.external && (
+                                    <ArrowUpRight
+                                      className="size-3"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </>
                               )}
                             </span>
                           </button>

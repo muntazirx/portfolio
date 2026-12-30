@@ -93,7 +93,7 @@ export default async function RootLayout({
         />
         <a
           href="#main"
-          className="unstyled sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-3 focus:py-1.5 focus:bg-surface focus:text-heading focus:border focus:border-border-strong rounded-sm z-50 mono text-xs"
+          className="unstyled sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-3 focus:py-2 focus:bg-elevated focus:text-heading focus:border focus:border-border-default rounded-sm z-50 text-meta"
         >
           Skip to content
         </a>
