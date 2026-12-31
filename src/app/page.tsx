@@ -63,26 +63,27 @@ export default async function Home() {
           ))}
         </div>
 
-        <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-ui text-muted">
+        <ul className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-ui text-muted">
           {externalSocials.map((link) => (
             <li key={link.name}>
               <a
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="unstyled inline-flex items-center gap-1 hover:text-heading transition-colors"
+                className="unstyled inline-flex items-center gap-1 py-2 hover:text-heading transition-colors"
               >
                 <span>
                   {link.name === "HackTheBox" ? "Hack The Box" : link.name}
                 </span>
                 <ArrowUpRight className="size-3" aria-hidden="true" />
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           ))}
           <li>
             <a
               href={`mailto:${contactEmail}`}
-              className="unstyled hover:text-heading transition-colors"
+              className="unstyled inline-flex items-center py-2 hover:text-heading transition-colors"
             >
               Email
             </a>
@@ -174,7 +175,6 @@ export default async function Home() {
                       alt=""
                       width={16}
                       height={16}
-                      loading="eager"
                       className="size-4 object-contain opacity-90 group-hover:opacity-100 transition-opacity"
                     />
                   ) : (

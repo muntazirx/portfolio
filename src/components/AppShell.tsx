@@ -15,7 +15,10 @@ export default function AppShell({ children, posts = [] }: Props) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Masthead onOpenCommand={() => setCommandOpen(true)} />
+      <Masthead
+        commandOpen={commandOpen}
+        onOpenCommand={() => setCommandOpen(true)}
+      />
       <main id="main" className="flex-1 min-w-0">
         {children}
       </main>
@@ -25,13 +28,13 @@ export default function AppShell({ children, posts = [] }: Props) {
           <div className="flex items-center gap-6">
             <a
               href="/feed.xml"
-              className="unstyled py-2 hover:text-heading transition-colors"
+              className="unstyled inline-flex h-12 items-center hover:text-heading transition-colors"
             >
               RSS
             </a>
             <a
               href={`mailto:${contactEmail}`}
-              className="unstyled py-2 hover:text-heading transition-colors"
+              className="unstyled inline-flex h-12 items-center hover:text-heading transition-colors"
             >
               Email
             </a>

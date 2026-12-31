@@ -273,6 +273,7 @@
     font-weight: 500;
     letter-spacing: -0.025em;
     color: var(--text-primary);
+    text-wrap: balance;
   }
 
   /* Page H1 (24px / 32px) — Index & utility pages (/blog, 404) */
@@ -282,6 +283,7 @@
     font-weight: 500;
     letter-spacing: -0.025em;
     color: var(--text-primary);
+    text-wrap: balance;
   }
 
   /* Intro Statement H1 (20px mobile -> 24px desktop, regular weight) */
@@ -291,6 +293,7 @@
     font-weight: 400;
     letter-spacing: -0.02em;
     color: var(--text-primary);
+    text-wrap: balance;
   }
 
   @media (min-width: 640px) {
@@ -453,7 +456,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    height: var(--space-6);
+    height: var(--space-8);
     padding-inline: var(--space-2);
     border-radius: var(--radius-sm);
     color: var(--text-tertiary);
@@ -521,7 +524,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-1) var(--space-4);
     border-bottom: 1px solid var(--border-subtle);
   }
 
@@ -574,9 +577,10 @@
   }
 
   /* Sibling-dimming focus cue for single-target row lists */
+  /* 0.7 keeps dimmed siblings at ~4.6:1 contrast on the canvas (AA). */
   @media (hover: hover) {
     .index-list:hover .index-item {
-      opacity: 0.48;
+      opacity: 0.7;
     }
 
     .index-list .index-item {
@@ -771,11 +775,13 @@
     padding: 0 !important;
     margin: 0 !important;
   }
-  .cv-page section,
-  .cv-page article {
+  .cv-page article,
+  .cv-page li,
+  .cv-page .split-row {
     break-inside: avoid;
   }
-  .cv-page header {
+  .cv-page header,
+  .cv-page .section-header {
     break-after: avoid;
   }
 }

@@ -76,7 +76,7 @@ export default function BlogToc() {
               href={`#${it.id}`}
               onClick={() => setActiveId(it.id)}
               aria-current={activeId === it.id ? "location" : undefined}
-              className={`unstyled block border-l py-1 transition-colors ${
+              className={`unstyled block border-l py-2 transition-colors ${
                 it.level === 3 ? "pl-6" : "pl-3"
               } ${
                 activeId === it.id

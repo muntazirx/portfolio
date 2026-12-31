@@ -34,23 +34,28 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const closeMenu = useCallback(() => {
     onOpenChange(false);
     setQuery("");
     setActiveIndex(0);
+    const previous = previousFocusRef.current;
+    previousFocusRef.current = null;
     window.setTimeout(() => {
-      previousFocusRef.current?.focus();
+      if (previous && document.contains(previous)) previous.focus();
     }, 0);
   }, [onOpenChange]);
 
   const openMenu = useCallback(() => {
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    if (!open) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+    }
     setQuery("");
     setActiveIndex(0);
     onOpenChange(true);
-  }, [onOpenChange]);
+  }, [open, onOpenChange]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -58,6 +63,12 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
         e.preventDefault();
         if (open) closeMenu();
         else openMenu();
+        return;
+      }
+
+      if (e.key === "Escape" && open) {
+        e.preventDefault();
+        closeMenu();
         return;
       }
 
@@ -83,6 +94,11 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    // Opened from a button click (not the shortcut): capture the trigger before
+    // moving focus so it can be restored when the dialog closes.
+    if (!previousFocusRef.current) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+    }
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 0);
@@ -213,9 +229,32 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
     filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
 
   const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeMenu();
+    // Escape is handled by the window listener so it still works if focus
+    // ever leaves the dialog.
+    if (e.key === "Tab") {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
       return;
     }
     if (e.key === "ArrowDown") {
@@ -248,6 +287,8 @@ export default function CommandMenu({ open, onOpenChange, posts }: Props) {
 
   return (
     <div
+      ref={dialogRef}
+      id="command-menu"
       role="dialog"
       aria-modal="true"
       aria-label="Search"

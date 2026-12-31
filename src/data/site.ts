@@ -97,7 +97,7 @@ export const certifications: CertificationItem[] = [
     date: "Jul 2026",
     note: "Adversary simulation in an Active Directory environment using Cobalt Strike, host evasion, and forest trusts.",
     href: "https://certs.zeropointsecurity.co.uk/f4f0b60d-1f34-4830-94a9-6dfc308534db#acc.FAfpRLxN",
-    logoSrc: "/logos/crto.png",
+    logoSrc: "/logos/thumb/crto.png",
     logoAlt: "CRTO",
   },
   {
@@ -107,7 +107,7 @@ export const certifications: CertificationItem[] = [
     date: "Apr 2026",
     note: "Hands-on network and web penetration testing exam with a full technical report.",
     href: "https://www.credly.com/badges/b77c41bd-d54f-41af-ba0e-48692865e7ff/public_url",
-    logoSrc: "/logos/cpts.png",
+    logoSrc: "/logos/thumb/cpts.png",
     logoAlt: "CPTS",
   },
   {
@@ -118,7 +118,7 @@ export const certifications: CertificationItem[] = [
     status: "95%, second attempt",
     note: "24-hour practical incident response exam using Splunk, Autopsy, and Wireshark.",
     href: "https://www.credly.com/badges/fbfa4599-ebcd-467a-aa16-fac609d322a4",
-    logoSrc: "/logos/btl1.png",
+    logoSrc: "/logos/thumb/btl1.png",
     logoAlt: "BTL1",
   },
   {
@@ -128,7 +128,7 @@ export const certifications: CertificationItem[] = [
     date: "May 2024",
     note: "Practical pentesting exam covering enumeration, web flaws, exploitation, and basic pivoting.",
     href: "https://certs.ine.com/1be389d0-2d14-44bd-bbb5-feac61489abc",
-    logoSrc: "/logos/ejpt.png",
+    logoSrc: "/logos/thumb/ejpt.png",
     logoAlt: "eJPT",
   },
   {
@@ -136,7 +136,7 @@ export const certifications: CertificationItem[] = [
     shortName: "ICCA",
     issuer: "INE",
     href: "https://certs.ine.com/a2a7eee8-429a-4de2-8b3c-85fc51772a71",
-    logoSrc: "/logos/icca.png",
+    logoSrc: "/logos/thumb/icca.png",
     logoAlt: "ICCA",
     secondary: true,
   },

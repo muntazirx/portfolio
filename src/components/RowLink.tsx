@@ -29,6 +29,7 @@ export default function RowLink({ href, className = "", children }: Props) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
       {children}
+      <span className="sr-only"> (opens in new tab)</span>
     </a>
   );
 }

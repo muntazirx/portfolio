@@ -40,7 +40,8 @@ All factual content lives in `src/data/site.ts`. Editing it updates both the
 homepage and the `/cv` view together so they never drift.
 
 - **Bio, experience, focus areas, labs, roadmap, certifications, skills, education** — `src/data/site.ts`
-- **Blog posts** — `content/blog/*.mdx` with frontmatter (`title`, `year`, `readingTime`, `description`, `imageSrc`, `keywords`)
+- **Blog posts** — `content/blog/*.mdx` with frontmatter (`title`, `year`, `date`, `readingTime`, `description`, `imageSrc`, `ogImage`, `keywords`)
+- **Social share cards** — `public/og/*.png` (1200x630). Re-run `powershell -ExecutionPolicy Bypass -File scripts/generate-og.ps1` after changing a post title, date, or description. `ogImage` in frontmatter selects a post's dedicated card; posts without one fall back to `imageSrc`.
 - **Downloadable PDF CV** — place the file at `public/Muntazir_Mehdi_CV.pdf`. Linked from the `Download PDF` button on `/cv`
 
 ## Analytics

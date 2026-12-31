@@ -7,6 +7,7 @@ export default function MdxAnchor(props: ComponentPropsWithoutRef<"a">) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>
         {children}
+        <span className="sr-only"> (opens in new tab)</span>
       </a>
     );
   }

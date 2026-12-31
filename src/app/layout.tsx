@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import Analytics from "@/components/Analytics";
@@ -34,23 +34,30 @@ export const metadata: Metadata = {
     "Windows internals",
   ],
   metadataBase: new URL("https://muntazirmehdi.com"),
-  alternates: { canonical: "./" },
-  icons: { icon: "/profile.png" },
+  alternates: {
+    canonical: "./",
+    types: { "application/rss+xml": "/feed.xml" },
+  },
   openGraph: {
     title: `${siteMeta.name} · Security notes and labs`,
     description: siteMeta.bio,
     type: "website",
     url: "https://muntazirmehdi.com",
     siteName: siteMeta.name,
-    images: [{ url: "/profile.png", width: 400, height: 400, alt: siteMeta.name }],
+    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: siteMeta.name }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `${siteMeta.name} · Security notes and labs`,
     description: siteMeta.bio,
-    images: ["/profile.png"],
+    images: ["/og/home.png"],
   },
   robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0c0d0e",
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({
@@ -83,7 +90,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className="bg-background" suppressHydrationWarning={true}>
+    <html lang="en" className="bg-background">
       <body
         className={`${geist.variable} ${jetbrainsMono.variable} antialiased`}
       >

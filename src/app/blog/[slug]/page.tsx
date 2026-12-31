@@ -7,6 +7,7 @@ import BlogToc from "@/components/BlogToc";
 import ViewCounter from "@/components/ViewCounter";
 import { siteMeta } from "@/data/site";
 import { compactReadTime, formatPostDate } from "@/lib/format";
+import { getPublicImageSize } from "@/lib/images";
 import { getAllPosts, getPostBySlug } from "@/lib/mdx";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -30,6 +31,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const url = `https://muntazirmehdi.com/blog/${slug}`;
   const keywords = post.keywords ? post.keywords.join(", ") : undefined;
   const publishedTime = post.date ?? `${post.year}-01-01`;
+  const shareImage = post.ogImage ?? post.imageSrc;
+  const shareSize = shareImage ? getPublicImageSize(shareImage) : null;
+  const useLargeCard = shareSize
+    ? shareSize.width >= 600 && shareSize.width > shareSize.height
+    : false;
 
   return {
     title,
@@ -47,24 +53,21 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       publishedTime,
       authors: [siteMeta.name],
       tags: post.keywords,
-      images: post.imageSrc
+      images: shareImage
         ? [
             {
-              url: `https://muntazirmehdi.com${post.imageSrc}`,
-              width: 1200,
-              height: 630,
+              url: `https://muntazirmehdi.com${shareImage}`,
+              ...(shareSize ?? {}),
               alt: post.title,
             },
           ]
         : undefined,
     },
     twitter: {
-      card: "summary_large_image",
+      card: useLargeCard ? "summary_large_image" : "summary",
       title: post.title,
       description,
-      images: post.imageSrc
-        ? [`https://muntazirmehdi.com${post.imageSrc}`]
-        : undefined,
+      images: shareImage ? [`https://muntazirmehdi.com${shareImage}`] : undefined,
     },
   };
 }
@@ -80,19 +83,28 @@ export default async function BlogPost({ params }: Params) {
   const formattedDate = formatPostDate(post.date, post.year);
   const readTime = compactReadTime(post.readingTime);
 
+  const shareImage = post.ogImage ?? post.imageSrc;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
+    description: post.description,
+    url: `https://muntazirmehdi.com/blog/${slug}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://muntazirmehdi.com/blog/${slug}`,
+    },
     datePublished: post.date ?? `${post.year}-01-01`,
+    dateModified: post.date ?? `${post.year}-01-01`,
     author: {
       "@type": "Person",
       name: siteMeta.name,
+      url: "https://muntazirmehdi.com",
     },
-    description: post.description,
-    image: post.imageSrc
-      ? `https://muntazirmehdi.com${post.imageSrc}`
+    image: shareImage
+      ? `https://muntazirmehdi.com${shareImage}`
       : undefined,
+    keywords: post.keywords?.join(", "),
   };
 
   const breadcrumbJsonLd = {
@@ -189,9 +201,11 @@ function BackToWriting({ className = "" }: { className?: string }) {
 async function PrevNext({ slug }: { slug: string }) {
   const posts = await getAllPosts();
   const index = posts.findIndex((w) => w.slug === slug);
-  const prev = index > 0 ? posts[index - 1] : undefined;
-  const next =
+  // Posts are newest first: "Previous" is the older post (index + 1) and
+  // "Next" is the newer one (index - 1), matching standard blog navigation.
+  const prev =
     index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined;
+  const next = index > 0 ? posts[index - 1] : undefined;
   return (
     <>
       <div className="min-w-0">

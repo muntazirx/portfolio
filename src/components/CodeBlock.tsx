@@ -61,17 +61,17 @@ export default function CodeBlock(props: PreProps) {
           type="button"
           onClick={handleCopy}
           aria-label={copied ? "Copied code" : "Copy code"}
-          className="btn-ghost -my-1"
+          className="btn-ghost"
         >
           {copied ? (
             <>
               <Check className="size-3 text-accent" aria-hidden="true" />
-              <span className="text-accent">copied</span>
+              <span className="text-accent">Copied</span>
             </>
           ) : (
             <>
               <Copy className="size-3" aria-hidden="true" />
-              <span>copy</span>
+              <span>Copy</span>
             </>
           )}
         </button>

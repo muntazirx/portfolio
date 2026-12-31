@@ -25,12 +25,13 @@ export const metadata: Metadata = {
     description: siteMeta.bio,
     type: "profile",
     url: "https://muntazirmehdi.com/cv",
+    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: `CV — ${siteMeta.name}` }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `CV · ${siteMeta.name}`,
     description: siteMeta.bio,
-    images: ["/profile.png"],
+    images: ["/og/home.png"],
   },
 };
 
@@ -53,8 +54,6 @@ export default function CvPage() {
 
           <a
             href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             download="Muntazir_Mehdi_CV.pdf"
             className="print:hidden unstyled btn"
           >
@@ -82,6 +81,7 @@ export default function CvPage() {
               >
                 <span>{stripProtocol(github.href)}</span>
                 <ArrowUpRight className="print:hidden size-3" aria-hidden="true" />
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           )}
@@ -95,6 +95,7 @@ export default function CvPage() {
               >
                 <span>{stripProtocol(linkedin.href)}</span>
                 <ArrowUpRight className="print:hidden size-3" aria-hidden="true" />
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           )}
@@ -108,6 +109,7 @@ export default function CvPage() {
               >
                 <span>Hack The Box</span>
                 <ArrowUpRight className="print:hidden size-3" aria-hidden="true" />
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           )}
@@ -159,6 +161,7 @@ export default function CvPage() {
               <div className="text-meta sm:pt-1">
                 <span className="text-heading font-medium">{c.shortName}</span>
                 {c.date && <span> · {c.date}</span>}
+                {c.status && <span className="block">{c.status}</span>}
               </div>
 
               <div className="text-copy">
@@ -174,11 +177,13 @@ export default function CvPage() {
                       className="print:hidden size-3 text-muted"
                       aria-hidden="true"
                     />
+                    <span className="sr-only"> (opens in new tab)</span>
                   </a>
                 ) : (
                   <span className="text-heading font-medium">{c.title}</span>
                 )}
                 <span className="text-muted"> · {c.issuer}</span>
+                {c.note && <p className="mt-1 text-meta">{c.note}</p>}
               </div>
             </li>
           ))}
@@ -220,6 +225,7 @@ export default function CvPage() {
                           className="print:hidden size-3 text-muted"
                           aria-hidden="true"
                         />
+                        <span className="sr-only"> (opens in new tab)</span>
                       </a>
                     )
                   ) : (

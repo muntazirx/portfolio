@@ -1,14 +1,13 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: ['/api/'],
+      userAgent: "*",
+      allow: "/",
     },
-    sitemap: 'https://muntazirmehdi.com/sitemap.xml',
+    sitemap: "https://muntazirmehdi.com/sitemap.xml",
   };
 }

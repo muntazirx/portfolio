@@ -8,9 +8,10 @@ import { siteMeta } from "@/data/site";
 
 type Props = {
   onOpenCommand: () => void;
+  commandOpen: boolean;
 };
 
-export default function Masthead({ onOpenCommand }: Props) {
+export default function Masthead({ onOpenCommand, commandOpen }: Props) {
   const pathname = usePathname() ?? "/";
   const isWriting = pathname.startsWith("/blog");
   const isCv = pathname.startsWith("/cv");
@@ -34,7 +35,7 @@ export default function Masthead({ onOpenCommand }: Props) {
           <span className="text-ui font-medium truncate">{siteMeta.name}</span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-6 shrink-0">
+        <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6 shrink-0">
           <Link
             href="/blog"
             aria-current={isWriting ? "page" : undefined}
@@ -52,11 +53,15 @@ export default function Masthead({ onOpenCommand }: Props) {
           <button
             type="button"
             onClick={onOpenCommand}
-            aria-keyshortcuts="/ Control+K Meta+K"
+            aria-label="Search"
+            aria-haspopup="dialog"
+            aria-expanded={commandOpen}
+            aria-controls="command-menu"
+            aria-keyshortcuts="Control+K Meta+K /"
             className="btn-trigger"
           >
             <Search className="size-3" aria-hidden="true" />
-            <span>Search</span>
+            <span className="hidden sm:inline">Search</span>
             <span className="kbd-key hidden sm:inline-flex" aria-hidden="true">
               /
             </span>

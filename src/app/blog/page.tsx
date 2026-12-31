@@ -25,12 +25,13 @@ export const metadata: Metadata = {
     description,
     type: "website",
     url: "https://muntazirmehdi.com/blog",
+    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "Muntazir Mehdi — Writing" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Writing · Muntazir Mehdi",
     description,
-    images: ["/profile.png"],
+    images: ["/og/home.png"],
   },
 };
 

@@ -69,6 +69,8 @@ export type BlogPost = {
   date?: string;
   readingTime?: string;
   imageSrc?: string;
+  /** Optional dedicated 1200x630 social card; falls back to imageSrc. */
+  ogImage?: string;
   description?: string;
   keywords?: string[];
   content: React.ReactNode;
@@ -89,6 +91,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     date?: string;
     readingTime?: string;
     imageSrc?: string;
+    ogImage?: string;
     description?: string;
     keywords?: string[];
   }>({
@@ -120,6 +123,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     date: frontmatter.date,
     readingTime: frontmatter.readingTime,
     imageSrc: frontmatter.imageSrc,
+    ogImage: frontmatter.ogImage,
     description: frontmatter.description,
     keywords: frontmatter.keywords,
   };
@@ -145,6 +149,7 @@ export async function getAllPosts(): Promise<Omit<BlogPost, "content">[]> {
         date: data.date ? String(data.date) : undefined,
         readingTime: data.readingTime ? String(data.readingTime) : undefined,
         imageSrc: data.imageSrc ? String(data.imageSrc) : undefined,
+        ogImage: data.ogImage ? String(data.ogImage) : undefined,
         description: data.description ? String(data.description) : undefined,
         keywords: Array.isArray(data.keywords)
           ? data.keywords.map(String)
